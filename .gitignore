@@ -2,6 +2,7 @@ node_modules/
 build/
 output/
 .npm-cache/
+jobs/
 
 # User files (personal)
 user/cv.md

@@ -12,10 +12,20 @@
     "render:cover-letter": "node scripts/render-cover-letter-html.mjs",
     "pdf": "node scripts/generate-pdf.mjs",
     "validate:cover-letter": "node scripts/validate-cover-letter.mjs",
-    "import:career-ops": "node scripts/import-from-career-ops.mjs"
+    "import:career-ops": "node scripts/import-from-career-ops.mjs",
+    "search": "node scripts/search-jobs.mjs",
+    "search:dry": "node scripts/search-jobs.mjs --dry-run",
+    "search:stats": "node scripts/search-jobs.mjs --stats",
+    "digest": "node scripts/email-digest.mjs",
+    "digest:dry": "node scripts/email-digest.mjs --dry-run",
+    "scheduled-run": "node scripts/scheduled-run.mjs",
+    "prepare": "node scripts/prepare-jobs.mjs",
+    "prepare:latest": "node scripts/prepare-jobs.mjs --latest",
+    "prepare:list": "node scripts/prepare-jobs.mjs --list"
   },
   "dependencies": {
     "js-yaml": "^4.1.1",
+    "nodemailer": "^9.0.1",
     "playwright": "^1.58.1"
   }
 }
