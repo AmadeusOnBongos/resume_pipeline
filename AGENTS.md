@@ -1,0 +1,47 @@
+# Resume Pipeline
+
+Tailored resume + cover letter generator for applying to jobs.
+
+## Project Structure
+
+```
+user/            cv.md, profile.yml, archetypes.md — YOUR DATA, replace with your own
+prompts/         System prompts for the AI that generates resume.json + cover letters
+schemas/         JSON schema for resume.json validation
+templates/       HTML templates for rendering (locked)
+scripts/         Pipeline engine scripts
+build/           Working files (safe to delete between runs)
+output/          Final PDFs — keep these
+```
+
+## How to Apply to a Job (Daily Workflow)
+
+1. User provides a LinkedIn URL (or any job posting URL)
+2. Agent fetches the JD text from the URL and saves it to `build/jd.txt`
+3. Agent runs: `node scripts/run.mjs --company "Company Name" --role "Role Title"`
+4. Agent reads `build/agent-task.md` and generates `build/resume.json` (valid JSON)
+5. Agent runs: `node scripts/run.mjs --continue --cover-letter`
+6. Agent reads `build/cover-letter-task.md` and generates the cover letter text file
+7. Agent runs: `node scripts/run.mjs --continue --cover-letter` again
+8. Final PDFs land in `output/`
+
+## Agent Rules
+
+- Agent MUST generate `build/resume.json` from the instructions in `build/agent-task.md` — do NOT skip this or ask the user
+- Agent MUST generate the cover letter text file when `cover-letter-task.md` specifies the path
+- Agent MUST fetch the JD from the URL if the user provides one — do NOT ask them to paste it
+- Agent MUST read `user/cv.md`, `user/profile.yml`, and `user/archetypes.md` to understand the candidate before running any commands
+- Never invent experience, skills, companies, dates, titles, metrics, education, or certifications — only rephrase and reorder existing truth
+
+## Candidate
+
+Muhammad Haris Owais Ahmed — AI Research Engineer. RL, CV, LLMs, full-stack. See user/ files.
+
+## Build Folder
+
+`build/*` is all working files — safe to delete between jobs. Only `output/*.pdf` matters.
+
+## npm Scripts
+
+- `node scripts/run.mjs --company "X" --role "Y"` — Phase 1: generate agent task files
+- `node scripts/run.mjs --continue --cover-letter` — Phase 2: render PDF (run after resume.json exists)

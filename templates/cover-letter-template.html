@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{NAME}} - Cover Letter</title>
+  <style>
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('./fonts/dm-sans-latin.woff2') format('woff2');
+      font-weight: 100 1000;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #1a1a2e;
+      background: #fff;
+    }
+    .page {
+      width: 100%;
+      max-width: {{PAGE_WIDTH}};
+      margin: 0 auto;
+      padding: 18px 0;
+    }
+    .header {
+      margin-bottom: 16px;
+    }
+    .name {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .accent {
+      height: 2px;
+      background: linear-gradient(to right, hsl(187, 74%, 32%), hsl(270, 70%, 45%));
+      border-radius: 1px;
+      margin: 8px 0 10px;
+    }
+    .meta {
+      font-size: 10.5px;
+      color: #555;
+      line-height: 1.45;
+    }
+    .meta a { color: #555; text-decoration: none; white-space: nowrap; }
+    .body {
+      font-size: 11.25px;
+      color: #222;
+      text-align: justify;
+      text-justify: inter-word;
+      hyphens: auto;
+    }
+    .para { margin-bottom: 10px; }
+    .para.signature {
+      text-align: left;
+      margin-top: 14px;
+    }
+    @media print {
+      .page { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div class="name">{{NAME}}</div>
+      <div class="accent"></div>
+      <div class="meta">
+        <div>{{EMAIL}} | {{PHONE}} | {{LOCATION}}</div>
+        <div>
+          <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
+          <span> | </span>
+          <a href="{{GITHUB_URL}}">{{GITHUB_DISPLAY}}</a>
+        </div>
+        <div>{{DATE}}</div>
+      </div>
+    </div>
+
+    <div class="body">
+      {{BODY}}
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+build/
+output/
+.npm-cache/
+
+# User files (personal)
+user/cv.md
+user/profile.yml
+user/archetypes.md
+user/article-digest.md

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1320" height="320" viewBox="0 0 1320 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CM.com logo lockup (original)">
+  <!-- Mark -->
+  <g transform="translate(40,40)">
+    <rect x="0" y="0" width="240" height="240" rx="64" fill="#0B1220"/>
+    <path d="M120 80c-33 0-60 27-60 60s27 60 60 60"
+          stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M138 200V80l39 66 39-66v120"
+          stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="202" cy="212" r="12" fill="#7C3AED"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g transform="translate(320,96)">
+    <text x="0" y="96"
+      fill="#0B1220"
+      font-size="96"
+      font-weight="800"
+      letter-spacing="-0.02em"
+      font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Roboto, Arial, sans-serif">
+      CM
+    </text>
+    <text x="160" y="96"
+      fill="#7C3AED"
+      font-size="96"
+      font-weight="800"
+      letter-spacing="-0.02em"
+      font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Roboto, Arial, sans-serif">
+      .com
+    </text>
+  </g>
+</svg>
+

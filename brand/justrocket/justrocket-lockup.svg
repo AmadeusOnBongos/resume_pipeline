@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1400" height="320" viewBox="0 0 1400 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JUSTROCKET logo">
+  <!-- Mark -->
+  <g transform="translate(40,40)">
+    <rect x="0" y="0" width="240" height="240" rx="60" fill="#0B1220"/>
+
+    <path d="M120 56C152 74 176 110 176 152C176 196 152 232 120 252C88 232 64 196 64 152C64 110 88 74 120 56Z" fill="#FFFFFF"/>
+    <circle cx="120" cy="142" r="12" fill="#0B1220"/>
+    <circle cx="120" cy="142" r="6.5" fill="#FF6A3D"/>
+
+    <path d="M84 168C72 182 66 202 64.5 220C80 217 98 208 110 196" fill="#E6EAF2"/>
+    <path d="M156 168C168 182 174 202 175.5 220C160 217 142 208 130 196" fill="#E6EAF2"/>
+
+    <path d="M120 252C109 240 104 224 104 208C104 192 112 176 120 168C128 176 136 192 136 208C136 224 131 240 120 252Z" fill="#FF6A3D"/>
+    <path d="M120 244C115 238 112 230 112 222C112 214 116 206 120 200C124 206 128 214 128 222C128 230 125 238 120 244Z" fill="#FFC34D"/>
+
+    <path d="M26 152H44" stroke="#14B8A6" stroke-width="12" stroke-linecap="round" opacity="0.9"/>
+    <path d="M196 152H214" stroke="#14B8A6" stroke-width="12" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g transform="translate(320,104)">
+    <text x="0" y="92"
+      fill="#0B1220"
+      font-size="92"
+      font-weight="900"
+      letter-spacing="0.02em"
+      font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Roboto, Arial, sans-serif">
+      JUSTROCKET
+    </text>
+    <rect x="0" y="112" width="520" height="10" rx="5" fill="#14B8A6" opacity="0.85"/>
+    <text x="0" y="156"
+      fill="#4B5563"
+      font-size="28"
+      font-weight="600"
+      letter-spacing="0.01em"
+      font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Roboto, Arial, sans-serif">
+      AI-powered industry digitalisation
+    </text>
+  </g>
+</svg>
+

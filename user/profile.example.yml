@@ -1,0 +1,42 @@
+candidate:
+  full_name: "Jane Candidate"
+  email: "jane@example.com"
+  phone: ""
+  location: "City, Country"
+  linkedin: "https://www.linkedin.com/in/jane"
+  portfolio_url: ""
+  github: "https://github.com/jane"
+
+preferences:
+  education_policy: |
+    Describe your education inclusion rule here.
+  language: "English only"
+  resume_language: "en"
+
+narrative:
+  headline: "One-line headline"
+  exit_story: "One sentence about what makes you unique and where you're going next."
+  superpowers:
+    - "Superpower 1"
+    - "Superpower 2"
+
+proof_points:
+  - name: "Proof point 1"
+    hero_metric: "Measurable result"
+    best_for: ["keyword1", "keyword2"]
+
+framing_rules:
+  - when_jd_mentions: ["keyword1", "keyword2"]
+    lead_with: "What to emphasize if the JD matches"
+    summary_angle: "How to angle the summary"
+
+compensation:
+  target_range: "Example range"
+  minimum: "Example minimum"
+  currency: "EUR"
+
+location:
+  country: "Country"
+  city: "City"
+  timezone: "CET"
+  visa_status: "Example"

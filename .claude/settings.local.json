@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l D:/Projects/career-ops/resume-pipeline/*.mjs D:/Projects/career-ops/resume-pipeline/*.md)"
+    ]
+  }
+}

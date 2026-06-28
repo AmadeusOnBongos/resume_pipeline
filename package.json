@@ -1,0 +1,21 @@
+{
+  "name": "resume-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "run": "node scripts/run.mjs",
+    "render": "node scripts/render-html.mjs",
+    "render:cover-letter": "node scripts/render-cover-letter-html.mjs",
+    "pdf": "node scripts/generate-pdf.mjs",
+    "validate:cover-letter": "node scripts/validate-cover-letter.mjs",
+    "import:career-ops": "node scripts/import-from-career-ops.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.1",
+    "playwright": "^1.58.1"
+  }
+}

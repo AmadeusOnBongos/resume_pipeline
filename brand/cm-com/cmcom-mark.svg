@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CM.com logo mark (original)">
+  <rect x="48" y="48" width="416" height="416" rx="112" fill="#0B1220"/>
+  <!-- C -->
+  <path d="M252 176c-44 0-80 36-80 80s36 80 80 80"
+        stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- M -->
+  <path d="M276 336V176l52 88 52-88v160"
+        stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- dot -->
+  <circle cx="368" cy="352" r="18" fill="#7C3AED"/>
+</svg>
+

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JUSTROCKET logo mark">
+  <rect x="48" y="48" width="416" height="416" rx="104" fill="#0B1220"/>
+
+  <!-- Rocket body -->
+  <path d="M256 136C301 162 332 212 332 270C332 331 298 384 256 412C214 384 180 331 180 270C180 212 211 162 256 136Z"
+        fill="#FFFFFF"/>
+
+  <!-- Window -->
+  <circle cx="256" cy="252" r="22" fill="#0B1220"/>
+  <circle cx="256" cy="252" r="12" fill="#FF6A3D"/>
+
+  <!-- Fins -->
+  <path d="M202 300C186 320 176 346 174 370C196 366 220 354 236 338" fill="#E6EAF2"/>
+  <path d="M310 300C326 320 336 346 338 370C316 366 292 354 276 338" fill="#E6EAF2"/>
+
+  <!-- Flame -->
+  <path d="M256 412C240 395 232 374 232 354C232 332 244 312 256 300C268 312 280 332 280 354C280 374 272 395 256 412Z"
+        fill="#FF6A3D"/>
+  <path d="M256 400C248 390 244 376 244 364C244 350 250 338 256 330C262 338 268 350 268 364C268 376 264 390 256 400Z"
+        fill="#FFC34D"/>
+
+  <!-- Motion lines -->
+  <path d="M120 256H156" stroke="#14B8A6" stroke-width="16" stroke-linecap="round" opacity="0.9"/>
+  <path d="M356 256H392" stroke="#14B8A6" stroke-width="16" stroke-linecap="round" opacity="0.55"/>
+</svg>
+
