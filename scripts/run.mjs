@@ -412,11 +412,10 @@ async function main() {
   const coverage = await computeKeywordCoverage({ resumePath: resumeJsonPath, keywordsPath });
 
   const profile = await loadProfile(userProfilePath);
-  const candidateSlug = slugify(profile?.candidate?.full_name || 'candidate');
   const companySlug = slugify(resume?.meta?.companyName || 'company');
   const roleSlug = slugify(resume?.meta?.roleTitle || 'role');
   const date = todayISO();
-  const pdfOut = resolve(projectRoot, 'output', `cv-${candidateSlug}-${companySlug}-${roleSlug}-${date}.pdf`);
+  const pdfOut = resolve(projectRoot, 'output', `CV-${companySlug}-${roleSlug}-${date}.pdf`);
   const coverLetterTxtPath2 = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.txt`);
   const coverLetterHtmlPath2 = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.html`);
 
@@ -483,7 +482,7 @@ async function main() {
         resumePath: resumeJsonPath,
       });
 
-      const clOut = resolve(projectRoot, 'output', `cl-${candidateSlug}-${companySlug}-${roleSlug}-${date}.pdf`);
+      const clOut = resolve(projectRoot, 'output', `Cover-Letter-${companySlug}-${roleSlug}-${date}.pdf`);
       if (!skipPdf) {
         await generatePdf({ inputPath: coverLetterHtmlPath2, outputPath: clOut, format: fmt });
       }
