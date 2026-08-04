@@ -5,7 +5,8 @@ import { resolve, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { slugify } from './lib/slugify.mjs';
-import { renderHtml } from './render-html.mjs';
+import { renderLatex } from './render-latex.mjs';
+import { compilePdf } from './compile-pdf.mjs';
 import { renderCoverLetterHtml } from './render-cover-letter-html.mjs';
 import { computeKeywordCoverage } from './keyword-coverage.mjs';
 import { generatePdf } from './generate-pdf.mjs';
@@ -116,11 +117,15 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '## Tailoring steps',
     '1) Extract 15-20 JD keywords/phrases (store in meta.keywords).',
     '2) Detect JD language -> meta.jdLanguage (en default).',
-    '3) Choose meta.paperFormat: US/Canada roles -> letter, otherwise 4.',
-    '4) Detect role type from JD keywords and match raming_rules in user/profile.yml -> set meta.archetype.',
+    '3) Choose meta.paperFormat: US/Canada roles -> letter, otherwise 4.',
+    '4) Detect role type from JD keywords and match framing_rules in user/profile.yml -> set meta.archetype.',
     '5) Rewrite summary: keyword-dense + include the exit narrative bridge.',
-    '6) Select top 3-4 relevant projects.',
+    '6) Select 2-4 projects most relevant to the JD (at least 2).',
     '7) Select and reorder experience bullets by JD relevance; keep role-appropriate bullet counts; do not fabricate; preserve metrics.',
+    '',
+    '## Static sections (do NOT generate)',
+    'Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template.',
+    'Only generate: meta, sections.summary, sections.experience, sections.projects.',
     '',
    '## JSON Schema (must validate)',
     '```json',
@@ -214,7 +219,7 @@ async function validateResumeJson(resume, schemaPath) {
     if (meta.paperFormat !== 'a4' && meta.paperFormat !== 'letter') err('/meta/paperFormat', 'must be "a4" or "letter"');
     if (!isArr(meta.keywords)) err('/meta/keywords', 'must be an array');
     else {
-      if (meta.keywords.length < 15 || meta.keywords.length > 20) err('/meta/keywords', 'must have 15â€“20 items');
+      if (meta.keywords.length < 15 || meta.keywords.length > 20) err('/meta/keywords', 'must have 15-20 items');
       const seen = new Set();
       meta.keywords.forEach((kw, i) => {
         if (!isStr(kw) || kw.trim().length < 2) err(`/meta/keywords/${i}`, 'must be a string length >= 2');
@@ -223,16 +228,6 @@ async function validateResumeJson(resume, schemaPath) {
         seen.add(key);
       });
     }
-  }
-
-  const header = resume?.header;
-  if (!isObj(header)) err('/header', 'must be an object');
-  else {
-    for (const k of ['name', 'email', 'location']) {
-      if (!isStr(header[k]) || header[k].trim() === '') err(`/header/${k}`, 'must be a non-empty string');
-    }
-    if (header.phone != null && !isStr(header.phone)) err('/header/phone', 'must be a string');
-    if (!isObj(header.links)) err('/header/links', 'must be an object');
   }
 
   const sections = resume?.sections;
@@ -262,7 +257,7 @@ async function validateResumeJson(resume, schemaPath) {
     }
 
     const projects = sections.projects?.items;
-    if (!isArr(projects) || projects.length < 1 || projects.length > 4) err('/sections/projects/items', 'must be an array with 1â€“4 items');
+    if (!isArr(projects) || projects.length < 2 || projects.length > 4) err('/sections/projects/items', 'must be an array with 2-4 items');
     else {
       projects.forEach((p, i) => {
         if (!isObj(p)) return err(`/sections/projects/items/${i}`, 'must be an object');
@@ -272,28 +267,6 @@ async function validateResumeJson(resume, schemaPath) {
         if (!isArr(p.descriptionBullets) || p.descriptionBullets.length < 1) err(`/sections/projects/items/${i}/descriptionBullets`, 'must be a non-empty array');
       });
     }
-
-    const edu = sections.education?.items;
-    if (!isArr(edu) || edu.length < 1) err('/sections/education/items', 'must be a non-empty array');
-    else {
-      edu.forEach((e, i) => {
-        if (!isObj(e)) return err(`/sections/education/items/${i}`, 'must be an object');
-        if (!isStr(e.title) || e.title.trim() === '') err(`/sections/education/items/${i}/title`, 'must be a non-empty string');
-        if (!isStr(e.org) || e.org.trim() === '') err(`/sections/education/items/${i}/org`, 'must be a non-empty string');
-      });
-    }
-
-    const certs = sections.certifications?.items;
-    if (!isArr(certs)) err('/sections/certifications/items', 'must be an array');
-    else {
-      certs.forEach((c, i) => {
-        if (!isObj(c)) return err(`/sections/certifications/items/${i}`, 'must be an object');
-        if (!isStr(c.title) || c.title.trim() === '') err(`/sections/certifications/items/${i}/title`, 'must be a non-empty string');
-      });
-    }
-
-    const skills = sections.skills?.lines;
-    if (!isArr(skills) || skills.length < 1 || skills.length > 12) err('/sections/skills/lines', 'must be an array with 1â€“12 items');
   }
 
   if (errors.length) {
@@ -316,7 +289,7 @@ async function main() {
   const companyNotesPath = resolve(projectRoot, 'build', 'company-notes.md');
 
   const resumeJsonPath = resolve(projectRoot, 'build', 'resume.json');
-  const resumeHtmlPath = resolve(projectRoot, 'build', 'resume.html');
+  const resumeTexPath = resolve(projectRoot, 'build', 'resume.tex');
   const keywordsPath = resolve(projectRoot, 'build', 'keywords.json');
   const reportPath = resolve(projectRoot, 'build', 'report.json');
 
@@ -403,9 +376,9 @@ async function main() {
 
   await writeFile(keywordsPath, JSON.stringify({ keywords: resume?.meta?.keywords || [] }, null, 2), 'utf-8');
 
-  await renderHtml({
+  await renderLatex({
     resumePath: resumeJsonPath,
-    outputPath: resumeHtmlPath,
+    outputPath: resumeTexPath,
     profilePath: userProfilePath
   });
 
@@ -420,11 +393,10 @@ async function main() {
   const coverLetterHtmlPath2 = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.html`);
 
   if (!skipPdf) {
-    const fmt = resume?.meta?.paperFormat || 'a4';
-    await generatePdf({ inputPath: resumeHtmlPath, outputPath: pdfOut, format: fmt });
+    await compilePdf({ inputPath: resumeTexPath, outputPath: pdfOut });
   }
 
-  const htmlStats = await stat(resumeHtmlPath);
+  const texStats = await stat(resumeTexPath);
   const report = {
     paperFormat: resume?.meta?.paperFormat || 'a4',
     keywordCoveragePct: coverage.coveragePct,
@@ -432,14 +404,14 @@ async function main() {
     keywordMissing: coverage.missing?.length || 0,
     keywordInjected: coverage.injected?.length || 0,
     keywordInjectedList: coverage.injected || [],
-    resumeHtml: { path: resumeHtmlPath, bytes: htmlStats.size },
+    resumeTex: { path: resumeTexPath, bytes: texStats.size },
     pdf: skipPdf ? null : { path: pdfOut }
   };
   await writeFile(reportPath, JSON.stringify(report, null, 2), 'utf-8');
 
   const outputJson = {
     resumeJson: resumeJsonPath,
-    resumeHtml: resumeHtmlPath,
+    resumeTex: resumeTexPath,
     keywords: keywordsPath,
     report: reportPath,
     pdf: skipPdf ? null : pdfOut,

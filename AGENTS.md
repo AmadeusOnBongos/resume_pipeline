@@ -5,10 +5,10 @@ Tailored resume + cover letter generator for applying to jobs.
 ## Project Structure
 
 ```
-user/            cv.md, profile.yml, archetypes.md — YOUR DATA, replace with your own
-prompts/         System prompts for the AI that generates resume.json + cover letters
+user/            cv.md, profile.yml — YOUR DATA, replace with your own
+prompts/         System prompts for the AI that generates cover letters
 schemas/         JSON schema for resume.json validation
-templates/       HTML templates for rendering (locked)
+templates/       LaTeX + HTML templates for rendering (locked)
 scripts/         Pipeline engine scripts
 build/           Working files (safe to delete between runs)
 output/          Final PDFs — keep these
@@ -21,6 +21,8 @@ output/          Final PDFs — keep these
 3. Agent runs: `node scripts/run.mjs --company "Company Name" --role "Role Title"`
 4. Agent reads `build/agent-task.md` and generates `build/resume.json` (valid JSON)
 5. Agent runs: `node scripts/run.mjs --continue --cover-letter`
+   - This renders `resume.json` → `resume.tex` via LaTeX, compiles to PDF via XeLaTeX
+   - Cover letter is still rendered via HTML + Playwright
 6. Agent reads `build/cover-letter-task.md` and generates the cover letter text file
 7. Agent runs: `node scripts/run.mjs --continue --cover-letter` again
 8. Final PDFs land in `output/`
@@ -30,7 +32,7 @@ output/          Final PDFs — keep these
 - Agent MUST generate `build/resume.json` from the instructions in `build/agent-task.md` — do NOT skip this or ask the user
 - Agent MUST generate the cover letter text file when `cover-letter-task.md` specifies the path
 - Agent MUST fetch the JD from the URL if the user provides one — do NOT ask them to paste it
-- Agent MUST read `user/cv.md`, `user/profile.yml`, and `user/archetypes.md` to understand the candidate before running any commands
+- Agent MUST read `user/cv.md` and `user/profile.yml` to understand the candidate before running any commands
 - Never invent experience, skills, companies, dates, titles, metrics, education, or certifications — only rephrase and reorder existing truth
 
 ## Candidate
@@ -41,7 +43,28 @@ Muhammad Haris Owais Ahmed — AI Research Engineer. RL, CV, LLMs, full-stack. S
 
 `build/*` is all working files — safe to delete between jobs. Only `output/*.pdf` matters.
 
+## Rendering Pipeline
+
+- **Resume**: `resume.json` → `render-latex.mjs` → `resume.tex` → XeLaTeX → PDF
+- **Cover letter**: cover letter text → `render-cover-letter-html.mjs` → HTML → Playwright → PDF
+
+## LaTeX Template (static vs dynamic)
+
+`templates/cv-template.tex` is the single resume template. It is **locked** — do not edit it per job.
+
+- **Static (hardcoded in template)**: name, contact, Education, Skills, Further Qualifications
+- **Dynamic (from `resume.json`, per job)**: `meta.roleTitle`, `sections.summary`, `sections.experience`, `sections.projects` (2-4 projects)
+- Edit the template only when the candidate's static data changes (e.g. new email, new degree).
+
+## LaTeX Tooling
+
+Requires: `texlive-xetex`, `texlive-latex-extra`, `fonts-montserrat`
+
+Install: `sudo apt install -y texlive-xetex texlive-latex-extra fonts-montserrat`
+
 ## npm Scripts
 
 - `node scripts/run.mjs --company "X" --role "Y"` — Phase 1: generate agent task files
 - `node scripts/run.mjs --continue --cover-letter` — Phase 2: render PDF (run after resume.json exists)
+- `node scripts/render-latex.mjs` — render resume.json → resume.tex
+- `node scripts/compile-pdf.mjs <input.tex> <output.pdf>` — compile LaTeX to PDF

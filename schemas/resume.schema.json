@@ -4,7 +4,7 @@
   "title": "ResumePipelineResume",
   "type": "object",
   "additionalProperties": false,
-  "required": ["meta", "header", "sections"],
+  "required": ["meta", "sections"],
   "properties": {
     "meta": {
       "type": "object",
@@ -25,30 +25,10 @@
         }
       }
     },
-    "header": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["name", "email", "location", "links"],
-      "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "email": { "type": "string", "minLength": 3 },
-        "phone": { "type": "string" },
-        "location": { "type": "string", "minLength": 1 },
-        "links": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "linkedin": { "type": "string" },
-            "portfolio": { "type": "string" },
-            "github": { "type": "string" }
-          }
-        }
-      }
-    },
     "sections": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["summary", "experience", "projects", "education", "certifications", "skills"],
+      "required": ["summary", "experience", "projects"],
       "properties": {
         "summary": {
           "type": "object",
@@ -94,7 +74,7 @@
           "properties": {
             "items": {
               "type": "array",
-              "minItems": 1,
+              "minItems": 2,
               "maxItems": 4,
               "items": {
                 "type": "object",
@@ -112,61 +92,6 @@
                   "techStackLine": { "type": "string" }
                 }
               }
-            }
-          }
-        },
-        "education": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["items"],
-          "properties": {
-            "items": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["title", "org"],
-                "properties": {
-                  "title": { "type": "string", "minLength": 1 },
-                  "org": { "type": "string", "minLength": 1 },
-                  "year": { "type": "string" },
-                  "desc": { "type": "string" }
-                }
-              }
-            }
-          }
-        },
-        "certifications": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["items"],
-          "properties": {
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["title"],
-                "properties": {
-                  "title": { "type": "string", "minLength": 1 },
-                  "org": { "type": "string" },
-                  "year": { "type": "string" }
-                }
-              }
-            }
-          }
-        },
-        "skills": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["lines"],
-          "properties": {
-            "lines": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 12,
-              "items": { "type": "string", "minLength": 1 }
             }
           }
         }

@@ -20,7 +20,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 6. Rewrite Professional Summary:
    - keyword-dense (include top keywords naturally)
    - include an "exit narrative bridge" from `user/profile.yml`
-7. Select top 3-4 projects most relevant to the JD.
+7. Select 2-4 projects most relevant to the JD (at least 2).
 8. Select and reorder experience bullets by relevance to the JD:
    - Keep 5-6 bullets for the most recent role
    - Keep 4-5 for the second role
@@ -28,6 +28,10 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - Do not fabricate bullets. Rephrasing and expanding context is allowed.
    - Always preserve metrics and quantified results from the source.
 9. Inject keywords ethically into existing bullets via rephrasing only.
+
+## Static sections (do NOT generate)
+Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template and are NOT part of `resume.json`.
+Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.projects`.
 
 ## Title adaptation rules (STRICT)
 - Use the preferred Mistral title from `user/profile.yml` when presenting the current Mistral role.
@@ -53,5 +57,5 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 
 ## ATS constraints (must hold)
 - Single-column layout assumptions (no tables/sidebars in content).
-- Standard section headers are handled by the HTML template; do not rename them in content.
+- Standard section headers are handled by the LaTeX template; do not rename them in content.
 - No critical info intended for headers/footers.

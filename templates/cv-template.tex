@@ -1,0 +1,100 @@
+
+\documentclass[10pt]{article}
+
+\usepackage[a4paper, margin=0.7in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fontspec}
+
+\setmainfont{Montserrat}[Path=/usr/share/fonts/opentype/montserrat/, Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+
+\setlist[itemize]{noitemsep, topsep=2pt}
+\titleformat{\section}{\large\bfseries\color{MidnightBlue}}{}{0em}{}[\titlerule]
+
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{array}
+
+% optional: define a light grey
+\definecolor{lightgray}{gray}{0.92}
+
+\begin{document}
+
+\begin{center}
+    {\color{MidnightBlue} \fontsize{25pt}{10pt} \textbf{Muhammad Haris Owais Ahmed}} \\[0.15cm]
+    Saarbr\"ucken, Germany $\cdot$ +49 15212613735 $\cdot$ \href{mailto:mho.ahmed1998@gmail.com}{mho.ahmed1998@gmail.com}\\[0.05cm]
+    {\small \href{https://www.linkedin.com/in/haris-owais-40b1251a3/}{linkedin.com/in/haris-owais-40b1251a3} $\cdot$ \href{https://github.com/AmadeusOnBongos}{github.com/AmadeusOnBongos}}\\[0.5cm]
+    {\large \textbf{\MakeUppercase{[[ROLE_TITLE]]}}}
+\end{center}
+
+\vspace{0.2cm}
+
+\section*{Professional Summary}
+
+[[SUMMARY_TEXT]]
+
+\section*{Education}
+
+\noindent \textbf{M.Sc. Data Science and Artificial Intelligence \hfill 2023 -- 2026}\\
+\textit{Universit\"at des Saarlandes, Saarbr\"ucken, Germany}
+
+\textbf{Final grade 1.8}
+
+Completed Master's thesis research on causal reinforcement learning.
+
+Courses: Artificial Intelligence, Attacks against ML models, High Level Computer Vision, Statistics with R, Reinforcement Learning, Neural Networks, Elements of Machine Learning.
+
+\vspace{0.2cm}
+
+\noindent \textbf{B.Sc. Computer Science \hfill 2017 -- 2021}\\
+\textit{National University of Sciences and Technology (NUST), Islamabad, Pakistan}
+
+Graduated with distinction equivalent to a \textbf{Final grade of 1.30} on the German grading scale.
+
+\section*{Work Experience}
+
+[[EXPERIENCE]]
+
+\section*{Research \& Technical Projects}
+
+[[PROJECTS]]
+
+\section*{Skills}
+
+\renewcommand{\arraystretch}{2}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.2cm} X}
+\rowcolor{lightgray}
+Programming Languages &
+Python, JavaScript, TypeScript, Java, C++, R \\
+
+Machine Learning \& AI &
+PyTorch, TensorFlow, scikit-learn, NumPy, Pandas, Deep Learning, Computer Vision, Reinforcement Learning, Representation Learning, Structural Causal Models \\
+
+\rowcolor{lightgray}
+Reinforcement Learning &
+Gymnasium, Stable-Baselines3, MiniGrid, Monte Carlo Tree Search, Self-Play Learning, Environment Design \\
+
+Foundation Models \& GenAI &
+Vision-Language Models (VLMs), Transformer Architectures, Large Language Models (LLMs), Prompt Engineering, Retrieval-Augmented Generation (RAG) \\
+
+\rowcolor{lightgray}
+Software Engineering &
+Git, Docker, Linux, CI/CD, Testing, Code Reviews, Cloud (AWS), Agile, Software Architecture, AI-assisted development (Claude, OpenCode, GitHub Copilot) \\
+
+Web Technologies &
+React, Next.js, Node.js, TypeScript, REST APIs, GraphQL, SQL, NoSQL, HTML, CSS \\
+\end{tabularx}
+
+\section*{Further Qualifications}
+
+\noindent \textbf{Languages}
+\vspace{0.2cm}
+\begin{itemize}
+    \item English: Fluent/Native, C2 (IELTS)
+    \item German: A2
+\end{itemize}
+
+\end{document}

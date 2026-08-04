@@ -8,7 +8,8 @@
   },
   "scripts": {
     "run": "node scripts/run.mjs",
-    "render": "node scripts/render-html.mjs",
+    "render:latex": "node scripts/render-latex.mjs",
+    "compile:pdf": "node scripts/compile-pdf.mjs",
     "render:cover-letter": "node scripts/render-cover-letter-html.mjs",
     "pdf": "node scripts/generate-pdf.mjs",
     "validate:cover-letter": "node scripts/validate-cover-letter.mjs",
