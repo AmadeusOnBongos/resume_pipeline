@@ -27,6 +27,6 @@
 
 ## Structure
 1) Greeting + role + location fit
-2) Why 1KOMMA5° (distinctive, researched angle)
+2) Why this company (distinctive, researched angle)
 3) Why you (2–3 concrete, relevant proof points with metrics where available)
 4) Learning/relocation + close

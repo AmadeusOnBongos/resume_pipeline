@@ -20,6 +20,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 6. Rewrite Professional Summary:
    - keyword-dense (include top keywords naturally)
    - include an "exit narrative bridge" from `user/profile.yml`
+   - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
 7. Select 2-4 projects most relevant to the JD (at least 2).
 8. Select and reorder experience bullets by relevance to the JD:
    - Keep 5-6 bullets for the most recent role
@@ -27,7 +28,18 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - Keep 3-4 for older roles
    - Do not fabricate bullets. Rephrasing and expanding context is allowed.
    - Always preserve metrics and quantified results from the source.
-9. Inject keywords ethically into existing bullets via rephrasing only.
+9. Inject keywords ethically into existing bullets via rephrasing only. Never inject a technology on the `truth_constraints.do_not_claim` list in `user/profile.yml`.
+10. Verify claims: every technology, domain, tool, and capability claim must trace to a specific line in `user/cv.md`. When in doubt, drop the claim.
+
+## Voice & tense (STRICT)
+- Resume content uses implied-first / third person: "AI/ML engineer with 3+ years experience..." — never "I am...", "I've done...".
+- Present tense for current/ongoing work and capabilities; past tense only for completed historical facts (e.g. "Career began... then moved into...").
+- Keep one consistent voice across the whole resume. Do not mix first and third person, or switch tense without reason.
+
+## Claim verification (STRICT)
+- Before finalizing, verify every technology, domain, tool, and capability claim traces to `user/cv.md` (Skills section or an experience/project bullet).
+- `truth_constraints.do_not_claim` in `user/profile.yml` is a hard denylist: never write these into the resume, even if the JD asks for them or keyword coverage drops. Rephrase adjacent true work instead.
+- When in doubt, drop the claim. A missing keyword is safer than an unverifiable one.
 
 ## Static sections (do NOT generate)
 Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template and are NOT part of `resume.json`.

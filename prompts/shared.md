@@ -11,6 +11,11 @@
 - Keep the resume single-column and ATS-friendly.
 - Avoid smart quotes, zero-width chars, and uncommon punctuation when possible.
 
+## Truth boundary (STRICT)
+- Every technology, domain, tool, and capability claim in generated content must trace to a specific line in `user/cv.md` (Skills section or an experience/project bullet). Rephrasing and reordering is allowed; introducing new capability is not.
+- `truth_constraints.do_not_claim` in `user/profile.yml` is a hard denylist. Never write any of those technologies into the resume, even if the JD requires them or keyword coverage suffers. Compensate by rephrasing adjacent true work.
+- When in doubt, drop the claim. A missing keyword is safer than an unverifiable one.
+
 ## User preferences
 - Read `user/profile.yml` for education policy, language preferences, and framing rules. Follow them exactly.
 - Title presentation preferences in `user/profile.yml` are binding unless they would require inventing facts.
