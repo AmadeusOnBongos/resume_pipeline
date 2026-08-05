@@ -12,13 +12,14 @@ templates/       LaTeX + HTML templates for rendering (locked)
 scripts/         Pipeline engine scripts
 build/           Working files (safe to delete between runs)
 output/          Final PDFs — keep these
+archive/         Application log — auto-created by Phase 2 (persistent)
 ```
 
 ## How to Apply to a Job (Daily Workflow)
 
 1. User provides a LinkedIn URL (or any job posting URL)
 2. Agent fetches the JD text from the URL and saves it to `build/jd.txt`
-3. Agent runs: `node scripts/run.mjs --company "Company Name" --role "Role Title"`
+3. Agent runs: `node scripts/run.mjs --company "Company Name" --role "Role Title" --url "<job URL>"`
 4. Agent reads `build/agent-task.md` and generates `build/resume.json` (valid JSON)
 5. Agent runs: `node scripts/run.mjs --continue --cover-letter`
    - This renders `resume.json` → `resume.tex` via LaTeX, compiles to PDF via XeLaTeX
@@ -26,6 +27,10 @@ output/          Final PDFs — keep these
 6. Agent reads `build/cover-letter-task.md` and generates the cover letter text file
 7. Agent runs: `node scripts/run.mjs --continue --cover-letter` again
 8. Final PDFs land in `output/`
+9. **Every Phase 2 run auto-archives** the application to `archive/`:
+   - `archive/applications.json` stores company, role, job URL, dates, keyword coverage, and relative file paths
+   - `archive/<company>-<role>-<date>/` holds copies of `jd.txt`, `resume.json`, `report.json`, `resume.pdf`, and `cover-letter.*` — so the exact JD and materials sent survive even after the posting is deleted
+   - Re-runs update the same record (idempotent); no manual archiving step needed
 
 ## Agent Rules
 
@@ -46,7 +51,7 @@ Muhammad Haris Owais Ahmed — AI Research Engineer. RL, CV, LLMs, full-stack, p
 
 ## Build Folder
 
-`build/*` is all working files — safe to delete between jobs. Only `output/*.pdf` matters.
+`build/*` is all working files — safe to delete between jobs. Only `output/*.pdf` matters; `archive/` is the persistent application log (never delete).
 
 ## Rendering Pipeline
 

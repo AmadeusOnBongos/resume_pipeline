@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env node
 
-import { readFile, writeFile, mkdir, access, stat } from 'fs/promises';
+import { readFile, writeFile, mkdir, access, stat, copyFile } from 'fs/promises';
 import { resolve, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
@@ -47,6 +47,95 @@ function todayISO() {
 async function loadProfile(profilePath) {
   const raw = await readFile(profilePath, 'utf-8');
   return yaml.load(raw) || {};
+}
+
+async function readJsonStore(path) {
+  try {
+    return JSON.parse(await readFile(path, 'utf-8'));
+  } catch {
+    return [];
+  }
+}
+
+async function copyIfExists(src, dest) {
+  if (!src || !(await exists(src))) return null;
+  await mkdir(dirname(dest), { recursive: true });
+  await copyFile(src, dest);
+  return dest;
+}
+
+async function archiveApplication({
+  company,
+  role,
+  companySlug,
+  roleSlug,
+  date,
+  jobUrl,
+  notes,
+  paperFormat,
+  coveragePct,
+  injected,
+  resumeJsonPath,
+  jdPath,
+  reportPath,
+  pdfOut,
+  coverLetterTxtPath,
+  coverLetterPdfOut
+}) {
+  const archiveRoot = resolve(projectRoot, 'archive');
+  await mkdir(archiveRoot, { recursive: true });
+  const storePath = resolve(archiveRoot, 'applications.json');
+  const store = await readJsonStore(storePath);
+
+  const baseId = `${companySlug}-${roleSlug}-${date}`;
+  let id = baseId;
+  let dir = baseId;
+  const upsert = store.some((r) => r.id === id);
+  if (!upsert) {
+    let suffix = 1;
+    while (await exists(resolve(archiveRoot, dir)) || store.some((r) => r.id === id)) {
+      suffix += 1;
+      id = `${baseId}-${suffix}`;
+      dir = id;
+    }
+  }
+
+  const rel = (p) => (p ? `${dir}/${basename(p)}` : null);
+
+  const jdOut = await copyIfExists(jdPath, resolve(archiveRoot, dir, 'jd.txt'));
+  const resumeJsonOut = await copyIfExists(resumeJsonPath, resolve(archiveRoot, dir, 'resume.json'));
+  const reportOut = await copyIfExists(reportPath, resolve(archiveRoot, dir, 'report.json'));
+  const resumePdfOut = await copyIfExists(pdfOut, resolve(archiveRoot, dir, 'resume.pdf'));
+  const coverLetterTxtOut = await copyIfExists(coverLetterTxtPath, resolve(archiveRoot, dir, 'cover-letter.txt'));
+  const coverLetterPdfOut2 = await copyIfExists(coverLetterPdfOut, resolve(archiveRoot, dir, 'cover-letter.pdf'));
+
+  const record = {
+    id,
+    company,
+    role,
+    jobUrl: jobUrl || '',
+    dateApplied: date,
+    dateGenerated: date,
+    paperFormat,
+    keywordCoveragePct: coveragePct,
+    keywordInjected: injected,
+    files: {
+      jd: rel(jdOut),
+      resumeJson: rel(resumeJsonOut),
+      resumePdf: rel(resumePdfOut),
+      coverLetterTxt: rel(coverLetterTxtOut),
+      coverLetterPdf: rel(coverLetterPdfOut2),
+      report: rel(reportOut)
+    },
+    notes: notes || ''
+  };
+
+  const idx = store.findIndex((r) => r.id === id);
+  if (idx >= 0) store[idx] = record;
+  else store.push(record);
+  await writeFile(storePath, JSON.stringify(store, null, 2) + '\n', 'utf-8');
+
+  return { id, dir, store: storePath, record };
 }
 
 async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawProfileYml, schemaText, sharedPrompt, pdfPrompt, company, role }) {
@@ -319,6 +408,8 @@ async function main() {
   const role = getArg(args, '--role');
   const formatOverride = getArg(args, '--format'); // a4|letter
   const skipPdf = hasFlag(args, '--skip-pdf');
+  const url = getArg(args, '--url');
+  const notes = getArg(args, '--notes');
 
   if (!isContinue) {
     if (!company || !role) throw new Error('Missing required args: --company "..." --role "..."');
@@ -378,6 +469,10 @@ async function main() {
       companyNotesText
     });
     console.log(taskPath);
+
+    if (url) {
+      await writeFile(resolve(projectRoot, 'build', 'job-url.txt'), `${url.trim()}\n`, 'utf-8');
+    }
     return;
   }
 
@@ -419,6 +514,8 @@ async function main() {
   const companySlug = slugify(resume?.meta?.companyName || 'company');
   const roleSlug = slugify(resume?.meta?.roleTitle || 'role');
   const date = todayISO();
+  const jobUrlPath = resolve(projectRoot, 'build', 'job-url.txt');
+  const jobUrl = url || ((await exists(jobUrlPath)) ? (await readFile(jobUrlPath, 'utf-8')).trim() : '');
   const pdfOut = resolve(projectRoot, 'output', `CV-${companySlug}-${roleSlug}-${date}.pdf`);
   const coverLetterTxtPath2 = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.txt`);
   const coverLetterHtmlPath2 = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.html`);
@@ -498,6 +595,26 @@ async function main() {
       };
     }
   }
+
+  const archive = await archiveApplication({
+    company: resume?.meta?.companyName || '',
+    role: resume?.meta?.roleTitle || '',
+    companySlug,
+    roleSlug,
+    date,
+    jobUrl,
+    notes,
+    paperFormat: resume?.meta?.paperFormat || 'a4',
+    coveragePct: coverage.coveragePct,
+    injected: coverage.injected?.length || 0,
+    resumeJsonPath,
+    jdPath,
+    reportPath,
+    pdfOut: skipPdf ? null : pdfOut,
+    coverLetterTxtPath: outputJson.coverLetter?.txt ?? null,
+    coverLetterPdfOut: skipPdf ? null : (outputJson.coverLetter?.pdf ?? null)
+  });
+  outputJson.archive = archive;
 
   console.log(JSON.stringify(outputJson, null, 2));
 }
