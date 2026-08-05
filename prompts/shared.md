@@ -18,6 +18,7 @@
 
 ## User preferences
 - Read `user/profile.yml` for education policy, language preferences, and framing rules. Follow them exactly.
+- The resume header title (`meta.headerTitle`) must be one of `preferences.title_options` in `user/profile.yml`; never copy the applied-for job title verbatim unless it is generic.
 - Title presentation preferences in `user/profile.yml` are binding unless they would require inventing facts.
 
 ## Output contract

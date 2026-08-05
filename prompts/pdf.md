@@ -16,8 +16,9 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 5. Detect role type from JD keywords and match against `framing_rules` in `user/profile.yml`:
    - Use the matching rule's `lead_with` and `summary_angle` to guide summary rewriting and bullet selection.
    - Set `meta.archetype` to a short label for the detected role type.
-   - Read `preferences.title_preferences` in `user/profile.yml` and follow them when choosing how to present role titles.
+   - Choose `meta.headerTitle` from `preferences.title_options` in `user/profile.yml`: pick the title that best fits the detected role type. Do NOT copy the applied-for job title verbatim unless it is generic (e.g. "Software Engineer", "Full-Stack Engineer"); a non-generic title like "Founding Research Scientist - World Models & Self-Play" must be replaced with a fitting title from the list (e.g. "Reinforcement Learning Engineer").
 6. Rewrite Professional Summary:
+   - 3-4 sentences, roughly 450-600 characters, must fit within 6 printed lines. Detail belongs in the bullets, not the summary.
    - keyword-dense (include top keywords naturally)
    - include an "exit narrative bridge" from `user/profile.yml`
    - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
@@ -29,7 +30,8 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - Do not fabricate bullets. Rephrasing and expanding context is allowed.
    - Always preserve metrics and quantified results from the source.
 9. Inject keywords ethically into existing bullets via rephrasing only. Never inject a technology on the `truth_constraints.do_not_claim` list in `user/profile.yml`.
-10. Verify claims: every technology, domain, tool, and capability claim must trace to a specific line in `user/cv.md`. When in doubt, drop the claim.
+10. Set `meta.boldKeywords`: pick 2-8 of the most important JD terms that appear verbatim (case-insensitive) in your final resume text. These will be bolded in the PDF so recruiters can skim. Prefer terms that carry the strongest signal for this role (e.g. "Reinforcement Learning", "Self-Play", "PyTorch"). Do not include terms that are absent from the resume text.
+11. Verify claims: every technology, domain, tool, and capability claim must trace to a specific line in `user/cv.md`. When in doubt, drop the claim.
 
 ## Voice & tense (STRICT)
 - Resume content uses implied-first / third person: "AI/ML engineer with 3+ years experience..." — never "I am...", "I've done...".
@@ -47,6 +49,8 @@ Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.proj
 
 ## Title adaptation rules (STRICT)
 - Use the preferred Mistral title from `user/profile.yml` when presenting the current Mistral role.
+- The resume header title is `meta.headerTitle`, chosen from `preferences.title_options` in `user/profile.yml`. It must be one of the titles in that list.
+- Do not copy the applied-for job title verbatim into `meta.headerTitle` unless it is generic (e.g. "Software Engineer", "Backend Engineer", "Full-Stack Engineer").
 - For data engineering or analytics JDs, you may adapt job titles for stronger matching only when the revised title is clearly supported by the actual work in `user/cv.md`.
 - Safe examples include emphasis shifts such as `AI Engineer (LLM Evaluations)` or data/analytics-oriented variants grounded in the listed responsibilities.
 - Do not invent domains, teams, seniority, ownership, or tooling just to improve keyword match.

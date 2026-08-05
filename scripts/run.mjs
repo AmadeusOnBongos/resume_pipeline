@@ -91,6 +91,8 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '## Required fields (STRICT)',
     `- Set \`meta.companyName\` exactly to: ${company}`,
     `- Set \`meta.roleTitle\` exactly to: ${role}`,
+    '- Set `meta.headerTitle` to the title from `preferences.title_options` in user/profile.yml that best fits the role type (match via framing_rules / archetype). Do NOT copy the applied-for job title verbatim unless it is generic (e.g. Software Engineer, Full-Stack Engineer).',
+    '- Set `meta.boldKeywords` to 2-8 JD terms that appear verbatim in your final resume text (case-insensitive), to be bolded for skimmability.',
     '',
     '## Inputs',
     '### Profile (truth source for identity + exit story)',
@@ -119,10 +121,11 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '2) Detect JD language -> meta.jdLanguage (en default).',
     '3) Choose meta.paperFormat: US/Canada roles -> letter, otherwise 4.',
     '4) Detect role type from JD keywords and match framing_rules in user/profile.yml -> set meta.archetype.',
-    '5) Rewrite summary: keyword-dense + include the exit narrative bridge. STRICT voice: implied-first/third person, never "I"/"my"; present tense for current work, past only within the historical clause; one consistent voice.',
+    '5) Rewrite summary: 3-4 sentences, ~450-600 characters, must fit within 6 printed lines. Keyword-dense + include the exit narrative bridge. STRICT voice: implied-first/third person, never "I"/"my"; present tense for current work, past only within the historical clause; one consistent voice.',
     '6) Select 2-4 projects most relevant to the JD (at least 2).',
     '7) Select and reorder experience bullets by JD relevance; keep role-appropriate bullet counts; do not fabricate; preserve metrics.',
     '8) Verify claims: every technology/domain/tool claim must trace to user/cv.md. Never write anything from truth_constraints.do_not_claim in user/profile.yml, even if it lowers keyword coverage.',
+    '9) Set meta.headerTitle from preferences.title_options (best fit for the role type; do not copy the job title verbatim unless generic) and meta.boldKeywords (2-8 JD terms present verbatim in the final resume text).',
     '',
     '## Static sections (do NOT generate)',
     'Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template.',
@@ -217,6 +220,9 @@ async function validateResumeJson(resume, schemaPath) {
     for (const k of ['companyName', 'roleTitle', 'jdLanguage', 'archetype', 'paperFormat']) {
       if (!isStr(meta[k]) || meta[k].trim() === '') err(`/meta/${k}`, 'must be a non-empty string');
     }
+    if (meta.headerTitle != null && (!isStr(meta.headerTitle) || meta.headerTitle.trim() === '')) {
+      err('/meta/headerTitle', 'if present, must be a non-empty string');
+    }
     if (meta.paperFormat !== 'a4' && meta.paperFormat !== 'letter') err('/meta/paperFormat', 'must be "a4" or "letter"');
     if (!isArr(meta.keywords)) err('/meta/keywords', 'must be an array');
     else {
@@ -229,6 +235,19 @@ async function validateResumeJson(resume, schemaPath) {
         seen.add(key);
       });
     }
+    if (meta.boldKeywords != null) {
+      if (!isArr(meta.boldKeywords)) err('/meta/boldKeywords', 'if present, must be an array');
+      else {
+        if (meta.boldKeywords.length < 2 || meta.boldKeywords.length > 8) err('/meta/boldKeywords', 'if present, must have 2-8 items');
+        const seen = new Set();
+        meta.boldKeywords.forEach((kw, i) => {
+          if (!isStr(kw) || kw.trim().length < 2) err(`/meta/boldKeywords/${i}`, 'must be a string length >= 2');
+          const key = String(kw).toLowerCase().trim();
+          if (seen.has(key)) err(`/meta/boldKeywords/${i}`, 'must be unique (case-insensitive)');
+          seen.add(key);
+        });
+      }
+    }
   }
 
   const sections = resume?.sections;
@@ -236,6 +255,8 @@ async function validateResumeJson(resume, schemaPath) {
   else {
     if (!isObj(sections.summary) || !isStr(sections.summary.text) || sections.summary.text.trim() === '') {
       err('/sections/summary/text', 'must be a non-empty string');
+    } else if (sections.summary.text.trim().length > 650) {
+      err('/sections/summary/text', 'must be at most 650 characters (~5-6 printed lines)');
     }
 
     const jobs = sections.experience?.jobs;
@@ -386,6 +407,15 @@ async function main() {
   const coverage = await computeKeywordCoverage({ resumePath: resumeJsonPath, keywordsPath });
 
   const profile = await loadProfile(userProfilePath);
+
+  const titleOptions = profile?.preferences?.title_options;
+  if (resume?.meta?.headerTitle && Array.isArray(titleOptions) && titleOptions.length > 0) {
+    const chosen = String(resume.meta.headerTitle).trim().toLowerCase();
+    if (!titleOptions.some((t) => String(t).trim().toLowerCase() === chosen)) {
+      throw new Error(`meta.headerTitle "${resume.meta.headerTitle}" is not in preferences.title_options in ${userProfilePath}`);
+    }
+  }
+
   const companySlug = slugify(resume?.meta?.companyName || 'company');
   const roleSlug = slugify(resume?.meta?.roleTitle || 'role');
   const date = todayISO();

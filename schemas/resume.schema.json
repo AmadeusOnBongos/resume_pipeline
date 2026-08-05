@@ -13,6 +13,7 @@
       "properties": {
         "companyName": { "type": "string", "minLength": 1 },
         "roleTitle": { "type": "string", "minLength": 1 },
+        "headerTitle": { "type": "string", "minLength": 1 },
         "jdLanguage": { "type": "string", "minLength": 2, "maxLength": 8 },
         "archetype": { "type": "string", "minLength": 1 },
         "paperFormat": { "type": "string", "enum": ["a4", "letter"] },
@@ -20,6 +21,13 @@
           "type": "array",
           "minItems": 15,
           "maxItems": 20,
+          "items": { "type": "string", "minLength": 2 },
+          "uniqueItems": true
+        },
+        "boldKeywords": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
           "items": { "type": "string", "minLength": 2 },
           "uniqueItems": true
         }
@@ -35,7 +43,7 @@
           "additionalProperties": false,
           "required": ["text"],
           "properties": {
-            "text": { "type": "string", "minLength": 1, "maxLength": 1200 }
+            "text": { "type": "string", "minLength": 1, "maxLength": 650 }
           }
         },
         "experience": {

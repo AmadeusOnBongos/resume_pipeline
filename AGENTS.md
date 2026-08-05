@@ -6,7 +6,7 @@ Tailored resume + cover letter generator for applying to jobs.
 
 ```
 user/            cv.md, profile.yml — YOUR DATA, replace with your own
-prompts/         System prompts for the AI that generates cover letters
+prompts/         System prompts for the AI (resume, cover letter, shared rules)
 schemas/         JSON schema for resume.json validation
 templates/       LaTeX + HTML templates for rendering (locked)
 scripts/         Pipeline engine scripts
@@ -34,10 +34,15 @@ output/          Final PDFs — keep these
 - Agent MUST fetch the JD from the URL if the user provides one — do NOT ask them to paste it
 - Agent MUST read `user/cv.md` and `user/profile.yml` to understand the candidate before running any commands
 - Never invent experience, skills, companies, dates, titles, metrics, education, or certifications — only rephrase and reorder existing truth
+- Never claim technologies listed under `truth_constraints.do_not_claim` in `user/profile.yml`, even if the JD asks for them or keyword coverage drops — rephrase adjacent true work instead
+- Resume summaries must use implied-first/third person (never "I"/"my") with a single consistent voice and tense — see `prompts/pdf.md`
+- `meta.headerTitle` (the title under the candidate's name) MUST be one of `preferences.title_options` in `user/profile.yml` — never copy the applied-for job title verbatim unless it is generic (e.g. "Software Engineer")
+- Professional Summary must fit within 6 printed lines (~650 chars max) — detail belongs in the bullets
+- Set `meta.boldKeywords` (2-8 JD terms present verbatim in the resume text) so key terms render bold for skimmability
 
 ## Candidate
 
-Muhammad Haris Owais Ahmed — AI Research Engineer. RL, CV, LLMs, full-stack. See user/ files.
+Muhammad Haris Owais Ahmed — AI Research Engineer. RL, CV, LLMs, full-stack, plus Software/Platform/Backend engineering. See user/ files.
 
 ## Build Folder
 
@@ -53,7 +58,7 @@ Muhammad Haris Owais Ahmed — AI Research Engineer. RL, CV, LLMs, full-stack. S
 `templates/cv-template.tex` is the single resume template. It is **locked** — do not edit it per job.
 
 - **Static (hardcoded in template)**: name, contact, Education, Skills, Further Qualifications
-- **Dynamic (from `resume.json`, per job)**: `meta.roleTitle`, `sections.summary`, `sections.experience`, `sections.projects` (2-4 projects)
+- **Dynamic (from `resume.json`, per job)**: `meta.roleTitle` (applied role, drives filenames), `meta.headerTitle` (displayed under the name — must come from `preferences.title_options`), `meta.boldKeywords`, `sections.summary`, `sections.experience`, `sections.projects` (2-4 projects)
 - Edit the template only when the candidate's static data changes (e.g. new email, new degree).
 
 ## LaTeX Tooling
