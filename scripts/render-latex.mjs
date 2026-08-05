@@ -30,47 +30,6 @@ function escapeLatex(text) {
     .replace(/\^/g, '\\textasciicircum{}');
 }
 
-function escapeRegex(text) {
-  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function boldKeywordsLatex(text, keywords) {
-  const cleaned = asArray(keywords)
-    .map((k) => String(k).trim())
-    .filter((k) => k.length >= 2)
-    .map((k) => escapeRegex(escapeLatex(k)))
-    .sort((a, b) => b.length - a.length);
-  if (cleaned.length === 0) return String(text ?? '');
-  const pattern = new RegExp(`(${cleaned.join('|')})`, 'gi');
-  return String(text ?? '').replace(pattern, (match) => `\\textbf{${match}}`);
-}
-
-function collectResumeText(resume) {
-  const parts = [];
-  if (resume?.sections?.summary?.text) parts.push(resume.sections.summary.text);
-  for (const job of resume?.sections?.experience?.jobs || []) {
-    parts.push(job.role, job.location);
-    for (const b of job.bullets || []) parts.push(b);
-  }
-  for (const p of resume?.sections?.projects?.items || []) {
-    parts.push(p.techStackLine);
-    for (const b of p.descriptionBullets || []) parts.push(b);
-  }
-  return parts.filter(Boolean).join('\n').toLowerCase();
-}
-
-function resolveBoldKeywords(resume) {
-  const explicit = asArray(resume?.meta?.boldKeywords)
-    .map((k) => String(k).trim())
-    .filter((k) => k.length >= 2);
-  if (explicit.length >= 2) return explicit.slice(0, 8);
-  const text = collectResumeText(resume);
-  return asArray(resume?.meta?.keywords)
-    .map((k) => String(k).trim())
-    .filter((k) => k.length >= 2 && text.includes(k.toLowerCase()))
-    .slice(0, 6);
-}
-
 function renderInlineStrongLatex(text) {
   const raw = String(text ?? '');
   const parts = raw.split('**');
@@ -85,13 +44,13 @@ function renderInlineStrongLatex(text) {
     .join('');
 }
 
-function renderExperience(jobs, boldKeywords) {
+function renderExperience(jobs) {
   return asArray(jobs)
     .map((job) => {
       const period = `${escapeLatex(job.start)} -- ${escapeLatex(job.end)}`;
       const location = job.location ? escapeLatex(job.location) : '';
       const bullets = asArray(job.bullets)
-        .map((b) => `\\item ${boldKeywordsLatex(renderInlineStrongLatex(b), boldKeywords)}`)
+        .map((b) => `\\item ${renderInlineStrongLatex(b)}`)
         .join('\n');
 
       const locationPart = location ? `\\\\ \\textit{${escapeLatex(job.company)}, ${location}}` : `\\\\ \\textit{${escapeLatex(job.company)}}`;
@@ -110,14 +69,14 @@ function renderExperience(jobs, boldKeywords) {
     .join('\n');
 }
 
-function renderProjects(projects, boldKeywords) {
+function renderProjects(projects) {
   return asArray(projects)
     .map((p) => {
       const bullets = asArray(p.descriptionBullets)
-        .map((b) => `\\item ${boldKeywordsLatex(renderInlineStrongLatex(b), boldKeywords)}`)
+        .map((b) => `\\item ${renderInlineStrongLatex(b)}`)
         .join('\n');
       const tech = p.techStackLine
-        ? `\\\\ \\textit{Tech Stack: ${boldKeywordsLatex(escapeLatex(p.techStackLine), boldKeywords)}}`
+        ? `\\\\ \\textit{Tech Stack: ${renderInlineStrongLatex(p.techStackLine)}}`
         : '';
 
       return [
@@ -147,13 +106,12 @@ export async function renderLatex({
   const template = await readFile(templatePath, 'utf-8');
 
   const roleTitle = must(resume?.meta?.headerTitle || resume?.meta?.roleTitle, 'Missing resume.meta.roleTitle');
-  const boldKeywords = resolveBoldKeywords(resume);
-  const experience = renderExperience(resume?.sections?.experience?.jobs, boldKeywords);
-  const projects = renderProjects(resume?.sections?.projects?.items, boldKeywords);
+  const experience = renderExperience(resume?.sections?.experience?.jobs);
+  const projects = renderProjects(resume?.sections?.projects?.items);
 
   const replacements = {
     ROLE_TITLE: escapeLatex(roleTitle),
-    SUMMARY_TEXT: boldKeywordsLatex(escapeLatex(resume?.sections?.summary?.text || ''), boldKeywords),
+    SUMMARY_TEXT: renderInlineStrongLatex(resume?.sections?.summary?.text || ''),
     EXPERIENCE: experience,
     PROJECTS: projects,
   };

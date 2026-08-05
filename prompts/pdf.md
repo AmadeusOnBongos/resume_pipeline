@@ -30,7 +30,11 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - Do not fabricate bullets. Rephrasing and expanding context is allowed.
    - Always preserve metrics and quantified results from the source.
 9. Inject keywords ethically into existing bullets via rephrasing only. Never inject a technology on the `truth_constraints.do_not_claim` list in `user/profile.yml`.
-10. Set `meta.boldKeywords`: pick 2-8 of the most important JD terms that appear verbatim (case-insensitive) in your final resume text. These will be bolded in the PDF so recruiters can skim. Prefer terms that carry the strongest signal for this role (e.g. "Reinforcement Learning", "Self-Play", "PyTorch"). Do not include terms that are absent from the resume text.
+10. Mark bold phrases for skimmability: wrap short, high-signal phrases in `**...**` directly in the resume text:
+    - `sections.summary.text`: at least 3 `**...**` phrases.
+    - each `experience.jobs[i].bullets`: at least 2 `**...**` phrases across the job's bullets.
+    - each `projects.items[i]`: at least 2 `**...**` phrases across its bullets or `techStackLine`.
+    - Bold only small fragments (2-5 words) that carry the strongest signal for this role (e.g. `**Reinforcement Learning**`, `**RAG pipeline**`, `**PyTorch**`). Never wrap entire sentences or bullets. Do NOT set `meta.boldKeywords` (removed).
 11. Verify claims: every technology, domain, tool, and capability claim must trace to a specific line in `user/cv.md`. When in doubt, drop the claim.
 
 ## Voice & tense (STRICT)

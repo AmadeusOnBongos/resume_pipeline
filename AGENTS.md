@@ -43,7 +43,7 @@ archive/         Application log — auto-created by Phase 2 (persistent)
 - Resume summaries must use implied-first/third person (never "I"/"my") with a single consistent voice and tense — see `prompts/pdf.md`
 - `meta.headerTitle` (the title under the candidate's name) MUST be one of `preferences.title_options` in `user/profile.yml` — never copy the applied-for job title verbatim unless it is generic (e.g. "Software Engineer")
 - Professional Summary must fit within 6 printed lines (~650 chars max) — detail belongs in the bullets
-- Set `meta.boldKeywords` (2-8 JD terms present verbatim in the resume text) so key terms render bold for skimmability
+- Mark short high-signal phrases with `**...**` inside resume.json text (summary: >= 3, each job: >= 2 bullets, each project: >= 2) so key phrases render bold for skimmability — see `prompts/pdf.md` step 10
 
 ## Candidate
 
@@ -63,7 +63,7 @@ Muhammad Haris Owais Ahmed — AI Research Engineer. RL, CV, LLMs, full-stack, p
 `templates/cv-template.tex` is the single resume template. It is **locked** — do not edit it per job.
 
 - **Static (hardcoded in template)**: name, contact, Education, Skills, Further Qualifications
-- **Dynamic (from `resume.json`, per job)**: `meta.roleTitle` (applied role, drives filenames), `meta.headerTitle` (displayed under the name — must come from `preferences.title_options`), `meta.boldKeywords`, `sections.summary`, `sections.experience`, `sections.projects` (2-4 projects)
+- **Dynamic (from `resume.json`, per job)**: `meta.roleTitle` (applied role, drives filenames), `meta.headerTitle` (displayed under the name — must come from `preferences.title_options`), `sections.summary`, `sections.experience`, `sections.projects` (2-4 projects) — with `**...**` bold markers inside text for key phrases
 - Edit the template only when the candidate's static data changes (e.g. new email, new degree).
 
 ## LaTeX Tooling

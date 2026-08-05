@@ -23,13 +23,6 @@
           "maxItems": 20,
           "items": { "type": "string", "minLength": 2 },
           "uniqueItems": true
-        },
-        "boldKeywords": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 8,
-          "items": { "type": "string", "minLength": 2 },
-          "uniqueItems": true
         }
       }
     },

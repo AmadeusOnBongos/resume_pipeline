@@ -181,7 +181,7 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     `- Set \`meta.companyName\` exactly to: ${company}`,
     `- Set \`meta.roleTitle\` exactly to: ${role}`,
     '- Set `meta.headerTitle` to the title from `preferences.title_options` in user/profile.yml that best fits the role type (match via framing_rules / archetype). Do NOT copy the applied-for job title verbatim unless it is generic (e.g. Software Engineer, Full-Stack Engineer).',
-    '- Set `meta.boldKeywords` to 2-8 JD terms that appear verbatim in your final resume text (case-insensitive), to be bolded for skimmability.',
+    '- Wrap short high-signal phrases per section in `**...**` directly in the resume text (summary: at least 3, each experience job: at least 2 across bullets, each project: at least 2 across bullets or tech stack line). Bold only small fragments (2-5 words) that carry the strongest signal for this role (e.g. `**RAG pipeline**`, `**PyTorch**`). Never wrap whole sentences. Do NOT set `meta.boldKeywords`.',
     '',
     '## Inputs',
     '### Profile (truth source for identity + exit story)',
@@ -214,7 +214,7 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '6) Select 2-4 projects most relevant to the JD (at least 2).',
     '7) Select and reorder experience bullets by JD relevance; keep role-appropriate bullet counts; do not fabricate; preserve metrics.',
     '8) Verify claims: every technology/domain/tool claim must trace to user/cv.md. Never write anything from truth_constraints.do_not_claim in user/profile.yml, even if it lowers keyword coverage.',
-    '9) Set meta.headerTitle from preferences.title_options (best fit for the role type; do not copy the job title verbatim unless generic) and meta.boldKeywords (2-8 JD terms present verbatim in the final resume text).',
+    '9) Set meta.headerTitle from preferences.title_options (best fit for the role type; do not copy the job title verbatim unless generic) and mark bold phrases with `**...**` markers (see pdf.md step 10).',
     '',
     '## Static sections (do NOT generate)',
     'Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template.',
@@ -301,6 +301,22 @@ async function validateResumeJson(resume, schemaPath) {
   const isStr = (v) => typeof v === 'string';
   const isArr = Array.isArray;
 
+  const boldMarkerProblems = (str) => {
+    const problems = [];
+    const tokens = String(str ?? '').split('**');
+    if (tokens.length % 2 === 0) problems.push("unbalanced '**' markers");
+    const contents = tokens.filter((_, i) => i % 2 === 1);
+    if (contents.some((c) => c.trim() === '')) problems.push("empty '**' markers are not allowed");
+    return problems;
+  };
+  const countBoldPairs = (str) => {
+    const tokens = String(str ?? '').split('**');
+    if (tokens.length % 2 === 0) return 0;
+    let n = 0;
+    for (let i = 1; i < tokens.length; i += 2) if (tokens[i].trim() !== '') n += 1;
+    return n;
+  };
+
   if (!isObj(resume)) err('/', 'must be an object');
 
   const meta = resume?.meta;
@@ -325,17 +341,7 @@ async function validateResumeJson(resume, schemaPath) {
       });
     }
     if (meta.boldKeywords != null) {
-      if (!isArr(meta.boldKeywords)) err('/meta/boldKeywords', 'if present, must be an array');
-      else {
-        if (meta.boldKeywords.length < 2 || meta.boldKeywords.length > 8) err('/meta/boldKeywords', 'if present, must have 2-8 items');
-        const seen = new Set();
-        meta.boldKeywords.forEach((kw, i) => {
-          if (!isStr(kw) || kw.trim().length < 2) err(`/meta/boldKeywords/${i}`, 'must be a string length >= 2');
-          const key = String(kw).toLowerCase().trim();
-          if (seen.has(key)) err(`/meta/boldKeywords/${i}`, 'must be unique (case-insensitive)');
-          seen.add(key);
-        });
-      }
+      err('/meta/boldKeywords', 'no longer supported; mark bold phrases with **...** inside the resume text instead');
     }
   }
 
@@ -344,8 +350,13 @@ async function validateResumeJson(resume, schemaPath) {
   else {
     if (!isObj(sections.summary) || !isStr(sections.summary.text) || sections.summary.text.trim() === '') {
       err('/sections/summary/text', 'must be a non-empty string');
-    } else if (sections.summary.text.trim().length > 650) {
-      err('/sections/summary/text', 'must be at most 650 characters (~5-6 printed lines)');
+    } else {
+      if (sections.summary.text.trim().length > 650) {
+        err('/sections/summary/text', 'must be at most 650 characters (~5-6 printed lines)');
+      }
+      for (const msg of boldMarkerProblems(sections.summary.text)) err('/sections/summary/text', msg);
+      const summaryPairs = countBoldPairs(sections.summary.text);
+      if (summaryPairs < 3) err('/sections/summary/text', 'must contain at least 3 bold **...** phrases');
     }
 
     const jobs = sections.experience?.jobs;
@@ -362,8 +373,13 @@ async function validateResumeJson(resume, schemaPath) {
         else {
           job.bullets.forEach((b, i) => {
             if (!isStr(b) || b.trim().length < 60) err(`/sections/experience/jobs/${j}/bullets/${i}`, 'must be a string length >= 60');
+            else {
+              for (const msg of boldMarkerProblems(b)) err(`/sections/experience/jobs/${j}/bullets/${i}`, msg);
+            }
           });
         }
+        const jobPairs = (job.bullets || []).reduce((acc, b) => acc + countBoldPairs(b), 0);
+        if (jobPairs < 2) err(`/sections/experience/jobs/${j}`, 'must contain at least 2 bold **...** phrases across its bullets');
       });
     }
 
@@ -376,6 +392,19 @@ async function validateResumeJson(resume, schemaPath) {
         if (p.badge != null && !isStr(p.badge)) err(`/sections/projects/items/${i}/badge`, 'must be a string');
         if (p.techStackLine != null && !isStr(p.techStackLine)) err(`/sections/projects/items/${i}/techStackLine`, 'must be a string');
         if (!isArr(p.descriptionBullets) || p.descriptionBullets.length < 1) err(`/sections/projects/items/${i}/descriptionBullets`, 'must be a non-empty array');
+        else {
+          p.descriptionBullets.forEach((b, bi) => {
+            if (!isStr(b)) err(`/sections/projects/items/${i}/descriptionBullets/${bi}`, 'must be a string');
+            else {
+              for (const msg of boldMarkerProblems(b)) err(`/sections/projects/items/${i}/descriptionBullets/${bi}`, msg);
+            }
+          });
+        }
+        if (p.techStackLine != null) {
+          for (const msg of boldMarkerProblems(p.techStackLine)) err(`/sections/projects/items/${i}/techStackLine`, msg);
+        }
+        const projectPairs = (p.descriptionBullets || []).reduce((acc, b) => acc + countBoldPairs(b), 0) + countBoldPairs(p.techStackLine);
+        if (projectPairs < 2) err(`/sections/projects/items/${i}`, 'must contain at least 2 bold **...** phrases across its bullets or tech stack line');
       });
     }
   }
