@@ -146,9 +146,9 @@ function renderSkills(lines) {
       if (idx > 0) {
         const cat = line.slice(0, idx).trim();
         const rest = line.slice(idx + 1).trim();
-        return `  <div class="skill-item"><span class="skill-category">${escapeHtml(cat)}:</span> ${escapeHtml(rest)}</div>`;
+        return `  <div class="skill-item"><span class="skill-category">${escapeHtml(cat)}:</span> ${renderInlineStrong(rest)}</div>`;
       }
-      return `  <div class="skill-item">${escapeHtml(line)}</div>`;
+      return `  <div class="skill-item">${renderInlineStrong(line)}</div>`;
     }),
     '</div>',
   ].join('\n');
