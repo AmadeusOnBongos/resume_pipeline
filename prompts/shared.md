@@ -14,6 +14,8 @@
 ## Truth boundary (STRICT)
 - Every technology, domain, tool, and capability claim in generated content must trace to a specific line in `user/cv.md` (Skills section or an experience/project bullet). Rephrasing and reordering is allowed; introducing new capability is not.
 - `truth_constraints.do_not_claim` in `user/profile.yml` is a hard denylist. Never write any of those technologies into the resume, even if the JD requires them or keyword coverage suffers. Compensate by rephrasing adjacent true work.
+- Never reference any project, side-project, or tool that is not present in `user/cv.md` or `user/profile.yml`. If the candidate wants a project cited, it must be added to the user files first.
+- Never reference the tooling, pipeline, or AI agent used to produce the application itself (no "generated this application", no mention of the resume pipeline, opencode, or this workflow). AI development tools (Claude, OpenCode, Copilot) may only be described as part of the candidate's genuine daily workflow as evidenced in `user/cv.md`, never tied to the generation of the application.
 - When in doubt, drop the claim. A missing keyword is safer than an unverifiable one.
 
 ## User preferences
