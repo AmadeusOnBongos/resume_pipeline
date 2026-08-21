@@ -16,11 +16,13 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 5. Detect role type from JD keywords and match against `framing_rules` in `user/profile.yml`:
    - Use the matching rule's `lead_with` and `summary_angle` to guide summary rewriting and bullet selection.
    - Set `meta.archetype` to a short label for the detected role type.
+   - Internship / working-student JDs: the student framing rule (first entry in `framing_rules`) takes precedence over domain rules; set `meta.archetype` accordingly (e.g. "AI Working Student / Intern").
    - Choose `meta.headerTitle` from `preferences.title_options` in `user/profile.yml`: pick the title that best fits the detected role type. Do NOT copy the applied-for job title verbatim unless it is generic (e.g. "Software Engineer", "Full-Stack Engineer"); a non-generic title like "Founding Research Scientist - World Models & Self-Play" must be replaced with a fitting title from the list (e.g. "Reinforcement Learning Engineer").
 6. Rewrite Professional Summary:
    - 3-4 sentences, roughly 450-600 characters, must fit within 6 printed lines. Detail belongs in the bullets, not the summary.
    - keyword-dense (include top keywords naturally)
    - include an "exit narrative bridge" from `user/profile.yml`
+   - Internship / working-student roles: use `narrative.student_exit_story` as the bridge (enrollment-first) instead of the career-transition `exit_story`. Never open those summaries with the full-time career-pivot story.
    - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
 7. Select 2-4 projects most relevant to the JD (at least 2).
 8. Select and reorder experience bullets by relevance to the JD:

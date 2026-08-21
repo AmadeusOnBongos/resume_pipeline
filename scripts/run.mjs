@@ -144,6 +144,7 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
 
   const candidateName = profile?.candidate?.full_name || 'Candidate';
   const exitStory = profile?.narrative?.exit_story || '';
+  const studentExitStory = profile?.narrative?.student_exit_story || '';
 
   const content = [
     '# Resume JSON Task (output-only)',
@@ -176,6 +177,7 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     `- Target company: ${company}`,
     `- Target role: ${role}`,
     exitStory ? `- Exit story: ${exitStory}` : null,
+    studentExitStory ? `- Student exit story (for internship / working-student applications use this INSTEAD of the Exit story): ${studentExitStory}` : null,
     '',
     '## Required fields (STRICT)',
     `- Set \`meta.companyName\` exactly to: ${company}`,
@@ -209,8 +211,8 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '1) Extract 15-20 JD keywords/phrases (store in meta.keywords).',
     '2) Detect JD language -> meta.jdLanguage (en default).',
     '3) Choose meta.paperFormat: US/Canada roles -> letter, otherwise 4.',
-    '4) Detect role type from JD keywords and match framing_rules in user/profile.yml -> set meta.archetype.',
-    '5) Rewrite summary: 3-4 sentences, ~450-600 characters, must fit within 6 printed lines. Keyword-dense + include the exit narrative bridge. STRICT voice: implied-first/third person, never "I"/"my"; present tense for current work, past only within the historical clause; one consistent voice.',
+    '4) Detect role type from JD keywords and match framing_rules in user/profile.yml -> set meta.archetype. If the JD is an internship or working-student role, the student framing rule (first entry) takes precedence.',
+    '5) Rewrite summary: 3-4 sentences, ~450-600 characters, must fit within 6 printed lines. Keyword-dense + include the exit narrative bridge (for internship/working-student JDs use the Student exit story instead). STRICT voice: implied-first/third person, never "I"/"my"; present tense for current work, past only within the historical clause; one consistent voice.',
     '6) Select 2-4 projects most relevant to the JD (at least 2).',
     '7) Select and reorder experience bullets by JD relevance; keep role-appropriate bullet counts; do not fabricate; preserve metrics.',
     '8) Verify claims: every technology/domain/tool claim must trace to user/cv.md. Never write anything from truth_constraints.do_not_claim in user/profile.yml, even if it lowers keyword coverage.',

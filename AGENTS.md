@@ -42,6 +42,7 @@ archive/         Application log — auto-created by Phase 2 (persistent)
 - Never claim technologies listed under `truth_constraints.do_not_claim` in `user/profile.yml`, even if the JD asks for them or keyword coverage drops — rephrase adjacent true work instead
 - Never reference the resume pipeline or the AI tooling used to produce the application itself (no "generated this application", no mention of opencode/pipeline), and never mention any project that is not listed in `user/cv.md` or `user/profile.yml` — see `prompts/shared.md`
 - Resume summaries must use implied-first/third person (never "I"/"my") with a single consistent voice and tense — see `prompts/pdf.md`
+- For internship / working-student JDs (Werkstudent, Praktikum, HiWi), the student framing rule in `user/profile.yml` takes precedence and summaries open from `narrative.student_exit_story` instead of the career-transition exit story — see `prompts/pdf.md` steps 5–6
 - `meta.headerTitle` (the title under the candidate's name) MUST be one of `preferences.title_options` in `user/profile.yml` — never copy the applied-for job title verbatim unless it is generic (e.g. "Software Engineer")
 - Professional Summary must fit within 6 printed lines (~650 chars max) — detail belongs in the bullets
 - Mark short high-signal phrases with `**...**` inside resume.json text (summary: >= 3, each job: >= 2 bullets, each project: >= 2) so key phrases render bold for skimmability — see `prompts/pdf.md` step 10
