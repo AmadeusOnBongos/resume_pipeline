@@ -1,0 +1,49 @@
+---
+name: cv-only
+description: Generate a tailored resume (CV) for a job WITHOUT a cover letter. Use when the user shares a job URL or posting text and wants only the CV, says a cover letter is not needed, or the application doesn't require one. Produces resume.json, LaTeX/PDF rendering, keyword coverage report, and archive (no cover letter). Load ONLY for resume-only job tasks.
+---
+
+# CV-Only Workflow
+
+Generate a tailored resume for a single job and archive it, skipping the cover letter entirely. Same pipeline as `apply-to-job` minus the letter steps — Phase 2 run without `--cover-letter` never requests one (non-TTY runs skip it).
+
+If the job also needs a cover letter, load the `apply-to-job` skill instead.
+
+## Environment
+
+Runs on Windows (desktop) and Linux Mint (laptop).
+- **Windows**: prepend MiKTeX to PATH before any render/compile command:
+  ```powershell
+  $env:Path = "C:\Users\haris\AppData\Local\Programs\MiKTeX\miktex\bin\x64;" + $env:Path
+  ```
+- **Linux Mint**: TeX Live via apt (`sudo apt install -y texlive-xetex texlive-latex-extra fonts-montserrat`); `xelatex` already on PATH. Nothing extra if it already renders.
+
+## Workflow
+
+1. **Get the JD.** Fetch the posting text and save to `build/jd.txt`. Prefer fetching over asking the user to paste. If the site is JS-rendered (e.g. Workday) and the fetch comes back empty, ask the user to paste the JD text.
+2. **Check state.** Run `node scripts/state.mjs` first (terse). Note whether `build/` still holds a previous job's files; if so, they can be deleted.
+3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (ignore the letter task).
+4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
+5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
+6. **Render (resume PDF + archive).** Run: `node scripts/run.mjs --continue --quiet`. Do NOT pass `--cover-letter`. This renders the resume PDF and archives the application with no cover letter.
+7. **Report briefly:** PDF path, keyword coverage %, injected keywords, any honest-gap flags. Do not narrate tool calls or dump JSON.
+
+## resume.json Rules
+
+- `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml`. Never copy the job title verbatim unless generic ("Software Engineer").
+- Summary: 450–600 chars, implied-first/third person, no "I"/"my", one voice/tense, ≥3 `**bold**` phrases.
+- Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
+- Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
+- `meta.keywords`: 15–20 honest JD keywords that match true experience. Goal ≥70% coverage with few/zero injected.
+
+## Terminal Etiquette
+
+- Pass `--quiet` to every `run.mjs` call. Do not read `build/report.json` unless the quiet line lacks detail.
+- Never open `archive/` or prior applications unless the user asks.
+- Keep replies short; the user does not need the reasoning chain.
+
+## Gotchas
+
+- Re-running Phase 2 is idempotent within the same day (archive id embeds the date).
+- A `cover-letter-task.md` is still written by Phase 1 — it can be ignored for CV-only runs.
+- Company/role flags drive archive + filenames; keep them short and accurate.

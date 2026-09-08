@@ -8,6 +8,8 @@
   },
   "scripts": {
     "run": "node scripts/run.mjs",
+    "run:q": "node scripts/run.mjs --quiet",
+    "state": "node scripts/state.mjs",
     "render:latex": "node scripts/render-latex.mjs",
     "compile:pdf": "node scripts/compile-pdf.mjs",
     "render:cover-letter": "node scripts/render-cover-letter-html.mjs",

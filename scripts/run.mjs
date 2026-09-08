@@ -422,6 +422,7 @@ async function main() {
   const isContinue = hasFlag(args, '--continue');
   const forceCoverLetter = hasFlag(args, '--cover-letter');
   const skipCoverLetterPrompt = hasFlag(args, '--skip-cover-letter');
+  const quiet = hasFlag(args, '--quiet') || hasFlag(args, '-q');
 
   const jdPath = resolve(projectRoot, getArg(args, '--jd') || 'build/jd.txt');
   const userCvPath = resolve(projectRoot, 'user', 'cv.md');
@@ -647,7 +648,22 @@ async function main() {
   });
   outputJson.archive = archive;
 
-  console.log(JSON.stringify(outputJson, null, 2));
+  if (quiet) {
+    const lines = [];
+    if (typeof outputJson.pdf === 'string') lines.push(`pdf: ${outputJson.pdf}`);
+    const inj = coverage.injected?.length || 0;
+    const injList = inj ? `: ${coverage.injected.join(', ')}` : '';
+    lines.push(`coverage: ${coverage.coveragePct}% (${coverage.total} keywords, ${inj} injected${injList})`);
+    const cl = outputJson.coverLetter;
+    if (cl) {
+      if (cl.status === 'missing') lines.push(`cover-letter: MISSING -> ${cl.requiredOutput}`);
+      else lines.push(`cover-letter: ${cl.words} words -> ${cl.pdf || cl.txt}`);
+    }
+    if (outputJson.archive?.id) lines.push(`archive: ${outputJson.archive.id}`);
+    console.log(lines.join('\n'));
+  } else {
+    console.log(JSON.stringify(outputJson, null, 2));
+  }
 }
 
 main().catch((err) => {

@@ -1,0 +1,65 @@
+---
+name: apply-to-job
+description: Generate a tailored resume + cover letter application for a job posting. Use when the user shares a job URL or posting text (LinkedIn, jobs.dfki.de, Ashby, Workday, Lever, Greenhouse, company careers page) or asks to apply, prepare a resume, write a cover letter, or make an application. Produces resume.json, LaTeX/PDF rendering, keyword coverage report, cover-letter validation, and archive. Load ONLY for job-application tasks.
+---
+
+# Apply-to-Job Workflow
+
+Generate a tailored resume + cover letter for a single job and archive it. The pipeline scripts live in `scripts/`, candidate truth in `user/cv.md` + `user/profile.yml`, prompts and rules in `prompts/`, schema in `schemas/resume.schema.json`.
+
+If the job does not require a cover letter (or the user only wants a CV), load the `cv-only` skill instead.
+
+## Environment
+
+Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work on whichever system is active.
+
+- **Windows** — prepend MiKTeX to PATH before any render/compile command:
+  ```powershell
+  $env:Path = "C:\Users\haris\AppData\Local\Programs\MiKTeX\miktex\bin\x64;" + $env:Path
+  ```
+- **Linux Mint** — TeX Live via apt: `sudo apt install -y texlive-xetex texlive-latex-extra fonts-montserrat`. `xelatex` is then already on PATH; nothing extra is needed. If LaTeX already renders on the machine, do nothing.
+
+## Rendering
+
+- **Resume**: `resume.json` → `node scripts/render-latex.mjs --resume <path> --out <path>` → `.tex` → `node scripts/compile-pdf.mjs <in.tex> <out.pdf>` (XeLaTeX). The template `templates/cv-template.tex` is LOCKED; static parts (header/contact, Education, Skills, Further Qualifications) are hardcoded, dynamic parts (summary, experience, projects) come from `resume.json`.
+- **Cover letter**: text → HTML (`render-cover-letter-html.mjs`) → PDF via Playwright (`generate-pdf.mjs`). Playwright browsers live in `%LOCALAPPDATA%\ms-playwright` on Windows and `~/.cache/ms-playwright` on Linux; if a render fails, run `npx playwright install chromium` (Linux/`install-deps` as needed).
+
+## Workflow
+
+1. **Get the JD.** Fetch the posting text and save to `build/jd.txt`. Prefer fetching over asking the user to paste. If the site is JS-rendered (e.g. Workday) and the fetch comes back empty, ask the user to paste the JD text.
+2. **Check state.** Run `node scripts/state.mjs` first (terse). Note whether `build/` still holds a previous job's files; if so, they can be deleted.
+3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md`.
+4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
+5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
+6. **Phase 2 (resume PDF).** Run: `node scripts/run.mjs --continue --cover-letter --quiet`. If it reports `cover-letter: requested but missing...`, proceed to step 7; otherwise a cover letter already exists.
+7. **Write the cover letter** to the exact path from the "Save it to:" line in `build/cover-letter-task.md` (e.g. `build/cover-letter-<company-slug>-<role-slug>.txt`), following `build/cover-letter-task.md`.
+8. **Validate** the cover letter: `node scripts/validate-cover-letter.mjs <path>` — must pass (250–400 words, no em dash `—`, no forbidden phrasing).
+9. **Phase 2 (cover letter PDF + archive).** Run the same command again: `node scripts/run.mjs --continue --cover-letter --quiet`. This renders the letter PDF and archives the application.
+10. **Report briefly:** PDF paths, keyword coverage %, injected keywords, any honest-gap flags. Do not narrate tool calls or dump JSON.
+
+## resume.json Rules (also enforced by validation)
+
+- `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml`. Never copy the job title verbatim unless generic ("Software Engineer").
+- Summary: 450–600 chars, implied-first/third person, no "I"/"my", one voice/tense, ≥3 `**bold**` phrases.
+- Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
+- Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
+- `meta.keywords`: 15–20 honest keywords from the JD that match true experience. Goal is ≥70% coverage with few/zero injected.
+
+## Cover Letter Rules
+
+- Follow `build/cover-letter-task.md` and `prompts/cover-letter.md`. Address the contact person by name when known. State the position/ref, draw one-to-two honest bridges between your research and the role, note locale/logistics only if relevant (relocation, start availability).
+- German policy: apply unless the JD explicitly requires German. Skip only when German is a stated requirement.
+- If the task references `narrative.student_exit_story` but `user/profile.yml` has no such key, fall back to the career `exit_story` with an honest framing.
+
+## Terminal Etiquette
+
+- Pass `--quiet` to every `run.mjs` call. Do not read `build/report.json` unless you need details the quiet line lacks (it prints coverage + injected).
+- Never open `archive/` or prior applications unless the user asks.
+- Keep replies short; the user does not need the reasoning chain.
+
+## Gotchas
+
+- Re-running Phase 2 is idempotent **within the same day** (the archive id embeds the date, so the record is replaced). A re-run on a later calendar day creates a separate dated record/dir.
+- `build/job-url.txt` is written by Phase 1 when a URL is given.
+- `generic/*.json` (ai-researcher, ai-engineer, software-engineer) are standalone reference CVs for on-the-go applications while travelling. The pipeline never reads them; refresh them via the `generic-cv` skill when the profile changes.
+- Company/role flags drive archive + filenames; keep them short and accurate.

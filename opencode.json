@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "compaction": {
+    "auto": true,
+    "prune": true
+  },
+  "watcher": {
+    "ignore": [
+      "build/**",
+      "output/**",
+      "archive/**",
+      "node_modules/**",
+      ".npm-cache/**",
+      ".playwright/**",
+      ".git/**"
+    ]
+  },
+  "permission": {
+    "skill": {
+      "apply-to-job": "allow",
+      "cv-only": "allow",
+      "generic-cv": "allow"
+    }
+  }
+}
