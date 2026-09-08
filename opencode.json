@@ -9,6 +9,7 @@
       "build/**",
       "output/**",
       "archive/**",
+      "outreach/**",
       "node_modules/**",
       ".npm-cache/**",
       ".playwright/**",
@@ -19,7 +20,8 @@
     "skill": {
       "apply-to-job": "allow",
       "cv-only": "allow",
-      "generic-cv": "allow"
+      "generic-cv": "allow",
+      "cold-email": "allow"
     }
   }
 }
