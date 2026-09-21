@@ -5,6 +5,7 @@ archive/
 .npm-cache/
 jobs/
 outreach/
+generic/
 
 # User files (personal)
 user/cv.md

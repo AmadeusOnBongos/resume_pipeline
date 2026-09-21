@@ -22,10 +22,26 @@
       "cv-only": "allow",
       "generic-cv": "allow",
       "cold-email": "allow",
-      "phd-motivation-letter": "allow"
+      "academic-application": "allow"
     },
     "bash": {
       "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git ls-files*": "allow",
+      "git show*": "allow",
+      "git branch*": "allow",
+      "git remote*": "allow",
+      "git mv*": "allow",
+      "Test-Path*": "allow",
+      "Get-ChildItem*": "allow",
+      "node scripts/*": "allow",
+      "*node scripts/*": "allow",
+      "*xelatex*": "allow",
+      "*pdftotext*": "allow",
+      "*pdfinfo*": "allow",
+      "*npx playwright*": "allow",
       "*remove-item*archive*": "deny",
       "*del*archive*": "deny",
       "*rd*archive*": "deny",
@@ -38,6 +54,14 @@
     },
     "edit": {
       "*": "ask",
+      "build/*": "allow",
+      "build/**": "allow",
+      "output/*": "allow",
+      "output/**": "allow",
+      "outreach/*": "allow",
+      "outreach/**": "allow",
+      "generic/*": "allow",
+      "generic/**": "allow",
       "archive/*": "deny",
       "archive/**": "deny"
     }

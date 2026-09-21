@@ -1,9 +1,9 @@
 ---
-name: phd-motivation-letter
-description: Generate a tailored PhD / research-assistant application for an academic posting — tailored CV (with publications) + a formal motivation letter. Use when the user shares a job URL or posting text for a PhD position, research assistant, postdoc advertised with a motivation letter, or any academic posting where applicants apply under a profile/track and attach a motivation/cover letter. Produces resume.json (incl. sections.publications), LaTeX/PDF render, motivation-letter validation + PDF, and archive, plus a user-side materials checklist. Load ONLY for academic-application tasks (not regular industry applications — use apply-to-job or cv-only).
+name: academic-application
+description: Generate a tailored academic application for a research posting — tailored CV (with publications) + a formal motivation letter. Use when the user shares a job URL or posting text for a PhD position, research assistant (RA), researcher, postdoc advertised with a motivation letter, working-student role in a research group, or any academic posting where applicants attach a motivation/cover letter. Produces resume.json (incl. sections.publications), LaTeX/PDF render, motivation-letter validation + PDF, and archive, plus a user-side materials checklist. Load ONLY for academic-application tasks (not regular industry applications — use apply-to-job or cv-only).
 ---
 
-# PhD / Research Motivation Letter Workflow
+# Academic Application Workflow (PhD / Research / RA)
 
 Generate a tailored CV + motivation letter for a single academic position and archive it. Same pipeline as `apply-to-job` (script, truth sources, prompts) but with `--motivation` letter mode: prompt `prompts/motivation-letter.md`, validator `scripts/validate-motivation-letter.mjs` (400–500 words default), template `templates/motivation-letter-template.html` (formal A4: sender + recipient block, place/date, bold subject/reference), output `Motivation-Letter-*.pdf`, archived as `motivation-letter.txt/pdf`.
 
@@ -53,10 +53,11 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 - `meta.keywords`: 15–20 honest JD keywords matching true experience; goal ≥70% coverage.
 - Never claim anything under `truth_constraints.do_not_claim`.
 - `sections.publications` model: `{ "entries": [{ "title": string, "url"?: string, "status"?: string, "bullets": [string] }] }`, rendered only when present. Render PROJECT-LIKE: bold title (hyperlinked to the official submission URL when known) + optional italic status in parentheses (e.g. "AAAI-27, Under review" — never invent venue facts) + bullets on what the paper is about; LAST bullet notes it was also developed as the master thesis project at Saarland University.
+- `sections.projects`: for academic positions use **exactly 2 relevant projects (max 2)**. One major project is already covered as `sections.publications` and again inside the relevant work-experience role's bullets, so the projects section should carry only the 2 strongest remaining signals — each chosen to support a distinctive JD keyword (e.g. a generative/LLM project, a predictive-modeling project). Do NOT repeat projects already visible in work-experience bullets or the publication (e.g. the person re-identification work already appears under the DFKI Interactive Machine Learning role; the master thesis appears only as the publication).
 
 ## Publications vs thesis project (STRICT, all CVs)
 
-- **Case A** (always for PhD/RA/researcher): include `sections.publications` — project-like entry: titled manuscript (hyperlinked to the OpenReview submission) + italic "(AAAI-27, Under review)" + bullets on what the paper is about + a LAST bullet noting it was also developed as the master thesis project at Saarland University. **Do NOT** also list the "Causally Enhanced Gymnasium Environments" thesis project in `sections.projects`.
+- **Case A** (always for PhD/RA/researcher): include `sections.publications` — project-like entry: titled manuscript (hyperlinked to the OpenReview submission) + italic "(AAAI-27, Under review)" + bullets on what the paper is about + a LAST bullet noting it was also developed as the master thesis project at Saarland University. **Do NOT** also list the "Causally Enhanced Gymnasium Environments" thesis project in `sections.projects`. With the thesis (publication) and its coverage in the work-experience bullets, `sections.projects` carries **exactly 2** other projects (per the Rules above).
 - **Case B** (only when publications are omitted): the thesis project may appear in projects, but its bullets MUST state it was submitted to AAAI and is under review.
 - Never list the same work twice (project AND publication) in one resume.
 
