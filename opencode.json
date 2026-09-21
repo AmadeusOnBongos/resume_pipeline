@@ -23,6 +23,23 @@
       "generic-cv": "allow",
       "cold-email": "allow",
       "phd-motivation-letter": "allow"
+    },
+    "bash": {
+      "*": "ask",
+      "*remove-item*archive*": "deny",
+      "*del*archive*": "deny",
+      "*rd*archive*": "deny",
+      "*rm -r*archive*": "deny",
+      "*rmdir*archive*": "deny",
+      "*rm *archive*": "deny",
+      "*rmsync*archive*": "deny",
+      "*unlink*archive*": "deny",
+      "*fs.rm*archive*": "deny"
+    },
+    "edit": {
+      "*": "ask",
+      "archive/*": "deny",
+      "archive/**": "deny"
     }
   }
 }

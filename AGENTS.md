@@ -17,6 +17,12 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Bold key phrases with `**...**` in `resume.json` text (summary ≥3, each job ≥2 bullets, each project ≥2).
 - `templates/cv-template.tex` is LOCKED — edit only when the candidate's static data changes (new email, new degree).
 
+## Archive Safety (inviolable)
+
+- `archive/` is the permanent application log. It is APPEND-ONLY. Never delete, move, rename, or rewrite any file or folder under it — including `applications.json` — even "as cleanup" or "to fix a mistake".
+- Never run Remove-Item / del / rd / rm / rmdir / any unlink or fs rm routine against a path containing `archive` or any Drive backup folder.
+- If `archive/` appears missing or reduced, do NOT "fix" it by deleting or recreating. Verify the Drive mount (`G:\` on Windows) is present, then report to the user first.
+
 ## Operating Directives
 
 - At session start, run `node scripts/state.mjs` instead of exploring `build/`/`archive/` (one-shot status: current files, last application, latest PDFs).
