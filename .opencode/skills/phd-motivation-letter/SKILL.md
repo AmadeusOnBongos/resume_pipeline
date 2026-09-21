@@ -1,0 +1,83 @@
+---
+name: phd-motivation-letter
+description: Generate a tailored PhD / research-assistant application for an academic posting — tailored CV (with publications) + a formal motivation letter. Use when the user shares a job URL or posting text for a PhD position, research assistant, postdoc advertised with a motivation letter, or any academic posting where applicants apply under a profile/track and attach a motivation/cover letter. Produces resume.json (incl. sections.publications), LaTeX/PDF render, motivation-letter validation + PDF, and archive, plus a user-side materials checklist. Load ONLY for academic-application tasks (not regular industry applications — use apply-to-job or cv-only).
+---
+
+# PhD / Research Motivation Letter Workflow
+
+Generate a tailored CV + motivation letter for a single academic position and archive it. Same pipeline as `apply-to-job` (script, truth sources, prompts) but with `--motivation` letter mode: prompt `prompts/motivation-letter.md`, validator `scripts/validate-motivation-letter.mjs` (400–500 words default), template `templates/motivation-letter-template.html` (formal A4: sender + recipient block, place/date, bold subject/reference), output `Motivation-Letter-*.pdf`, archived as `motivation-letter.txt/pdf`.
+
+Skips `apply-to-job` when the posting is academic (PhD, working student in research group, RA, researcher) or explicitly asks for a motivation letter.
+
+## Environment
+
+Runs on Windows (desktop) and Linux Mint (laptop).
+
+- **Windows**: prepend MiKTeX to PATH before any compile command:
+  ```powershell
+  $env:Path = "C:\Users\haris\AppData\Local\Programs\MiKTeX\miktex\bin\x64;" + $env:Path
+  ```
+- **Linux Mint**: TeX Live via apt (`sudo apt install -y texlive-xetex texlive-latex-extra fonts-montserrat`); `xelatex` already on PATH.
+
+## Workflow
+
+1. **Get the JD.** Fetch the posting text → `build/jd.txt`. If the site is JS-rendered and the fetch is empty, ask the user to paste it.
+2. **Check state.** `node scripts/state.mjs` (terse). Old `build/` files can be deleted.
+3. **Parse posting facts** → `build/motivation-meta.json`:
+   ```json
+   {
+     "recipient": "Prof. Dr. Andrew Straw\nFaculty of Biology\nHauptstraße 1\n79104 Freiburg",
+     "subject": "PhD Position in Honey Bee Visual Navigation - Profile 1 (ref. 00005148)",
+     "minWords": 400,
+     "maxWords": 500,
+     "profile": "Profile 1: Reinforcement Learning and Computational Modeling"
+   }
+   ```
+   Capture from the JD: reference number (Kennziffer) — mandatory in subject when given, the named contact/address, which profile/track to apply under, the posting's stated length (override minWords/maxWords), required materials, referee count, language, deadline.
+4. **Research the group** → `build/lab-notes.md`: the PI/lab, what they study, 1–2 concrete recent works/frameworks/tools (from the JD itself, the lab website, and/or paper pages). Only claims you can cite are allowed in the letter.
+5. **Phase 1.** `node scripts/run.mjs --company "University of Freiburg" --role "<short truthful role>" --url "<URL>" --motivation`
+   → writes `build/agent-task.md` + `build/motivation-letter-task.md` (letter task includes lab-notes + motivation-meta when present).
+6. **Read** `build/agent-task.md` fully — authoritative resume instruction.
+7. **Write** `build/resume.json`. For academic positions **always include `sections.publications`** (Case A). Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
+8. **Phase 2 (resume PDF).** `node scripts/run.mjs --continue --motivation --quiet`. Expect `motivation-letter: MISSING -> ...`; proceed to the next step.
+9. **Write the motivation letter** to the exact "Save it to:" path from `build/motivation-letter-task.md` (e.g. `build/motivation-letter-<company-slug>-<role-slug>.txt`), following that task + `build/lab-notes.md` + `build/motivation-meta.json`.
+10. **Validate:** `node scripts/validate-motivation-letter.mjs <path>` (add `--min-words/--max-words` only if the posting overrides). Must pass: 400–500 words, no em dash `—`, no pipeline mentions.
+11. **Phase 2 (letter PDF + archive).** Re-run `node scripts/run.mjs --continue --motivation --quiet` — renders the letter and archives.
+12. **Report briefly:** PDF paths, keyword coverage %, injected keywords, honest-gap flags, and the **user-side materials checklist**: transcripts + degree certificates (+ certified translations for any non-EU/foreign-language documents the posting requires), referee contact details (2–3, no letters) on the application, single combined PDF if the portal asks, English proficiency proof if stated, and the deadline (Freiburg: 30 Sep 2026, ref 00005148, via the portal). Never generate these — they are user steps.
+
+## resume.json Rules (enforced by validation + schema)
+
+- `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml` (PhD positions are typically not read by automated screeners; use the closest existing option, e.g. "Reinforcement Learning Engineer", do not invent a PhD-specific title).
+- Summary ≤650 chars, implied-first/third person, no "I"/"my", ≥3 `**bold**` phrases.
+- Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project.
+- `meta.keywords`: 15–20 honest JD keywords matching true experience; goal ≥70% coverage.
+- Never claim anything under `truth_constraints.do_not_claim`.
+- `sections.publications` model: `{ "entries": [{ "title": string, "url"?: string, "status"?: string, "bullets": [string] }] }`, rendered only when present. Render PROJECT-LIKE: bold title (hyperlinked to the official submission URL when known) + optional italic status in parentheses (e.g. "AAAI-27, Under review" — never invent venue facts) + bullets on what the paper is about; LAST bullet notes it was also developed as the master thesis project at Saarland University.
+
+## Publications vs thesis project (STRICT, all CVs)
+
+- **Case A** (always for PhD/RA/researcher): include `sections.publications` — project-like entry: titled manuscript (hyperlinked to the OpenReview submission) + italic "(AAAI-27, Under review)" + bullets on what the paper is about + a LAST bullet noting it was also developed as the master thesis project at Saarland University. **Do NOT** also list the "Causally Enhanced Gymnasium Environments" thesis project in `sections.projects`.
+- **Case B** (only when publications are omitted): the thesis project may appear in projects, but its bullets MUST state it was submitted to AAAI and is under review.
+- Never list the same work twice (project AND publication) in one resume.
+
+## Motivation Letter Rules
+
+- Address the named recipient from the posting. State the position, the reference number, and the profile applied under in the subject line.
+- First person, formal academic restraint, 400–500 words. Answer: why this topic (tied to your thesis/manuscript), why this group (cite 1–2 real items), what you contribute (evidenced methods), what topics you'd most like to work on within the project, brief long-term goals.
+- Curb enthusiasm and honesty gap: do NOT claim your experience mirrors the lab's research. If the domain is new to you (e.g. insect navigation vs general RL), say so plainly early and point at the 1–2 aspects that genuinely overlap. Never write "precisely the setting I want to work in" or "the ideal point of connection".
+- Keep contributions accurate: if one project produced the manuscript, say so; do not let separate (unpublished) projects read as the published one.
+- Never mention the pipeline/tooling/agent. Never repeat CV bullets wholesale. No invented titles/venues/acceptance status — the manuscript is titled truthfully (use the exact title the candidate gives; never fabricate) and its status is "submitted to AAAI, currently under review" and nothing more.
+
+## Terminal Etiquette
+
+- Pass `--quiet` to every `run.mjs` call. Do not read `build/report.json` unless the quiet line lacks detail.
+- Never open `archive/` or prior applications unless the user asks.
+- Keep replies short.
+
+## Gotchas
+
+- Re-running Phase 2 is idempotent within the same day (archive id embeds the date).
+- `build/job-url.txt` is written by Phase 1 when a URL is given.
+- Company/role flags drive archive + filenames; keep them short and accurate (e.g. company "University of Freiburg", role "PhD RL Modeling").
+- Per-run `meta` layout flags exist (schema-documented, NOT defaults): `meta.hideFurtherQualifications`, `meta.compactSkills`. Only set them when a posting's explicit length cap (e.g. "CV max 2 pages") demands it. Trimming decisions themselves are post-specific, not to be repeated blindly.
+- Want to also follow up with a cold email to the PI after applying? Run this skill first, then load the `cold-email` skill.

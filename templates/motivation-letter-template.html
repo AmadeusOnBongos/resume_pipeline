@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{NAME}} - Motivation Letter</title>
+  <style>
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('./fonts/dm-sans-latin.woff2') format('woff2');
+      font-weight: 100 1000;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #111;
+      background: #fff;
+    }
+    .page {
+      width: 100%;
+      max-width: {{PAGE_WIDTH}};
+      margin: 0 auto;
+      padding: 18px 0;
+    }
+    .sender { margin-bottom: 26px; }
+    .sender .name {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .sender .contact {
+      font-size: 10.5px;
+      color: #333;
+      line-height: 1.45;
+    }
+    .sender .contact a { color: #333; text-decoration: none; white-space: nowrap; }
+    .recipient {
+      margin: 0 0 18px;
+      white-space: pre-line;
+      line-height: 1.45;
+    }
+    .dateline {
+      text-align: right;
+      margin: 0 0 18px;
+    }
+    .subject {
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+    .body {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #111;
+      text-align: left;
+    }
+    .para { margin-bottom: 11px; }
+    .para.signature {
+      margin-top: 16px;
+    }
+    @media print {
+      .page { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header-sender">
+      <div class="sender">
+        <div class="name">{{NAME}}</div>
+        <div class="contact">
+          <div>{{EMAIL}} | {{PHONE}} | {{LOCATION}}</div>
+          <div>
+            <a href="{{LINKEDIN_URL}}">{{LINKEDIN_DISPLAY}}</a>
+            <span> | </span>
+            <a href="{{GITHUB_URL}}">{{GITHUB_DISPLAY}}</a>
+          </div>
+        </div>
+      </div>
+      <div class="recipient">{{RECIPIENT}}</div>
+      <div class="dateline">{{LOCATION}}, {{DATE}}</div>
+      <div class="subject">{{SUBJECT}}</div>
+    </div>
+
+    <div class="body">
+      {{BODY}}
+    </div>
+  </div>
+</body>
+</html>

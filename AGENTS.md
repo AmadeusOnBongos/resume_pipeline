@@ -24,6 +24,7 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - NEVER read `archive/` or past applications unless the user explicitly asks — archived history is irrelevant to the current job.
 - `build/*` is scratch, safe to delete between jobs. Only `output/*.pdf` matters; `archive/` is the permanent application log.
 - When the user provides a job URL or posting text, load the `apply-to-job` skill and follow it.
+- For PhD / research assistant / researcher applications or when the posting is an academic position asking for a motivation letter, load the `phd-motivation-letter` skill instead.
 - For outreach (cold email to professors/research groups/companies, or an HR follow-up to a submitted application), load the `cold-email` skill.
 - Tooling (repo runs on Windows desktop + Linux Mint laptop):
   - Windows: prepend `C:\Users\haris\AppData\Local\Programs\MiKTeX\miktex\bin\x64` to `$env:Path` before any render/compile command.
@@ -31,8 +32,8 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 
 ## Common Commands
 
-- Phase 1: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`
-- Phase 2: `node scripts/run.mjs --continue --cover-letter --quiet`
+- Phase 1: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>" [--motivation]`
+- Phase 2: `node scripts/run.mjs --continue --cover-letter --quiet` (use `--motivation` for PhD motivation letters)
 - Status: `node scripts/state.mjs`
 - Cover letter check: `node scripts/validate-cover-letter.mjs <path>`
 

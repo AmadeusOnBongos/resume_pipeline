@@ -92,6 +92,60 @@ function renderProjects(projects) {
     .join('\n');
 }
 
+function renderSkills(compact) {
+  const rows = [
+    'Programming Languages', 'Python, JavaScript, TypeScript, Java, C++, R',
+    'Machine Learning \\& AI', 'PyTorch, TensorFlow, scikit-learn, NumPy, Pandas, Deep Learning, Computer Vision, Reinforcement Learning, Representation Learning, Structural Causal Models',
+    'Reinforcement Learning', 'Gymnasium, Stable-Baselines3, MiniGrid, Monte Carlo Tree Search, Self-Play Learning, Environment Design',
+    'Foundation Models \\& GenAI', 'Vision-Language Models (VLMs), Transformer Architectures, Large Language Models (LLMs), Prompt Engineering, Retrieval-Augmented Generation (RAG)',
+    'Software Engineering', 'Git, Linux, Docker, Software Architecture, Testing, Code Refactoring, AI-assisted development (Claude, OpenCode, GitHub Copilot)',
+    'Web Technologies', 'React, Next.js, Django, Node.js, SQL, HTML, CSS',
+  ];
+  const lines = ['\\section*{Skills}', '', compact
+    ? '\\renewcommand{\\arraystretch}{1.25}'
+    : '\\renewcommand{\\arraystretch}{2}', '', '\\begin{tabularx}{\\textwidth}{>{\\raggedright\\arraybackslash\\bfseries}p{3.2cm} X}'];
+  rows.forEach((cell, i) => {
+    if (i % 2 === 0) {
+      if (i % 4 === 0) lines.push('\\rowcolor{lightgray}');
+      lines.push(cell + ' &');
+    } else {
+      lines.push(cell + ' \\\\');
+    }
+  });
+  lines.push('\\end{tabularx}');
+  return lines.join('\n');
+}
+
+function renderPublications(publications) {
+  const entries = asArray(publications?.entries)
+    .map((entry) => {
+      const title = escapeLatex(entry.title || '');
+      const status = entry.status ? ` \\textit{(${escapeLatex(entry.status)})}` : '';
+      const titleLine = entry.url
+        ? `\\noindent \\href{${escapeLatex(entry.url)}}{\\textbf{${title}}}${status}`
+        : `\\noindent \\textbf{${title}}${status}`;
+      const bullets = asArray(entry.bullets)
+        .map((b) => `\\item ${renderInlineStrongLatex(b)}`)
+        .join('\n');
+      return [
+        titleLine,
+        '',
+        '\\begin{itemize}',
+        bullets,
+        '\\end{itemize}',
+        '',
+        '\\vspace{0.2cm}',
+      ].join('\n');
+    })
+    .join('\n');
+  if (!entries) return '';
+  return [
+    '\\section*{Publications}',
+    '',
+    entries,
+  ].join('\n');
+}
+
 export async function renderLatex({
   resumePath = resolve(projectRoot, 'build', 'resume.json'),
   templatePath = lockedTemplatePath,
@@ -108,12 +162,29 @@ export async function renderLatex({
   const roleTitle = must(resume?.meta?.headerTitle || resume?.meta?.roleTitle, 'Missing resume.meta.roleTitle');
   const experience = renderExperience(resume?.sections?.experience?.jobs);
   const projects = renderProjects(resume?.sections?.projects?.items);
+  const publications = renderPublications(resume?.sections?.publications);
+  const skills = renderSkills(Boolean(resume?.meta?.compactSkills));
+  const furtherQualifications = resume?.meta?.hideFurtherQualifications
+    ? ''
+    : [
+        '\\section*{Further Qualifications}',
+        '',
+        '\\noindent \\textbf{Languages}',
+        '\\vspace{0.2cm}',
+        '\\begin{itemize}',
+        '    \\item English: Fluent/Native, C2 (IELTS)',
+        '    \\item German: A2',
+        '\\end{itemize}',
+      ].join('\n');
 
   const replacements = {
     ROLE_TITLE: escapeLatex(roleTitle),
     SUMMARY_TEXT: renderInlineStrongLatex(resume?.sections?.summary?.text || ''),
     EXPERIENCE: experience,
     PROJECTS: projects,
+    PUBLICATIONS: publications,
+    SKILLS: skills,
+    FURTHER_QUALIFICATIONS: furtherQualifications,
   };
 
   let tex = template;

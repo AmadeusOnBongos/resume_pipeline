@@ -63,13 +63,13 @@ async function main() {
   const resumeJson = await fileInfo(join(buildDir, 'resume.json'));
   const report = await fileInfo(join(buildDir, 'report.json'));
   const keywords = await fileInfo(join(buildDir, 'keywords.json'));
-  const coverTxts = (await readdir(buildDir)).filter((f) => f.startsWith('cover-letter-') && f.endsWith('.txt'));
+  const coverTxts = (await readdir(buildDir)).filter((f) => (f.startsWith('cover-letter-') || f.startsWith('motivation-letter-')) && f.endsWith('.txt'));
 
   out.push('  CURRENT JOB (build/):');
   const label = (f) => `    ${f.padEnd(24)}`;
   if (jd) out.push(`${label('jd.txt')}present (${fmtBytes(jd.size)})`);
   if (agentTask) {
-    const stale = resumeJson && resumeJson.mtime < agentTask.mtime ? '  <-- resume.json/cover letter below may be STALE (previous job)' : '';
+    const stale = resumeJson && resumeJson.mtime < agentTask.mtime ? '  <-- resume.json/letter below may be STALE (previous job)' : '';
     out.push(`${label('agent-task.md')}present (${fmtBytes(agentTask.size)})${stale}`);
   } else {
     out.push(`${label('agent-task.md')}MISSING — run Phase 1 first`);
@@ -84,7 +84,7 @@ async function main() {
   }
   cover.sort((a, b) => b.info.mtime - a.info.mtime);
   if (!cover.length) {
-    out.push(`${label('cover-letter txt')}missing`);
+    out.push(`${label('letter txt')}missing`);
   } else {
     const recent = cover.slice(0, 2);
     for (const c of recent) {
@@ -92,7 +92,7 @@ async function main() {
       out.push(`${label(c.f.slice(0, 24))}present (${fmtBytes(c.info.size)}, ${c.words} words)${stale}`);
     }
     const extra = cover.length - recent.length;
-    if (extra > 0) out.push(`    ... +${extra} older cover letters left over from previous runs (safe to delete)`);
+    if (extra > 0) out.push(`    ... +${extra} older cover/motivation letters left over from previous runs (safe to delete)`);
   }
   if (report) {
     let summary = `present (${fmtBytes(report.size)})`;

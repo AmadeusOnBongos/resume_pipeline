@@ -35,6 +35,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
 - Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
 - `meta.keywords`: 15–20 honest JD keywords that match true experience. Goal ≥70% coverage with few/zero injected.
+- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the master thesis project ("Causally Enhanced Gymnasium Environments") is NOT added to projects; if omitted and the thesis project appears, its bullets must state it was submitted to AAAI and is under review. Never list the same work twice.
 
 ## Terminal Etiquette
 

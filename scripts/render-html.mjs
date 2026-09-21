@@ -105,6 +105,33 @@ function renderProjects(projects) {
     .join('\n');
 }
 
+function renderPublications(publications) {
+  const entries = asArray(publications?.entries)
+    .map((p) => {
+      const title = p.url
+        ? `<a href="${escapeHtml(p.url)}">${escapeHtml(p.title)}</a>`
+        : escapeHtml(p.title);
+      const status = p.status ? ` <span class="pub-status">(${escapeHtml(p.status)})</span>` : '';
+      const bullets = asArray(p.bullets)
+        .map((b) => `<li>${renderInlineStrong(b)}</li>`)
+        .join('\n');
+      return [
+        '<div class="project">',
+        `  <div><span class="project-title">${title}</span>${status}</div>`,
+        `  <ul>${bullets}</ul>`,
+        '</div>',
+      ].join('\n');
+    })
+    .join('\n');
+  if (!entries) return '';
+  return [
+    '<div class="section">',
+    '  <div class="section-title">Publications</div>',
+    entries,
+    '</div>',
+  ].join('\n');
+}
+
 function renderEducation(items) {
   return asArray(items)
     .map((e) => {
@@ -196,6 +223,7 @@ export async function renderHtml({
     EXPERIENCE: renderExperience(resume?.sections?.experience?.jobs),
     SECTION_PROJECTS: 'Projects',
     PROJECTS: renderProjects(resume?.sections?.projects?.items),
+    PUBLICATIONS_SECTION: renderPublications(resume?.sections?.publications),
     SECTION_EDUCATION: 'Education',
     EDUCATION: renderEducation(resume?.sections?.education?.items),
     SECTION_CERTIFICATIONS: 'Certifications',
@@ -205,7 +233,7 @@ export async function renderHtml({
   };
 
   let html = template;
-  const htmlSlots = new Set(['CONTACT_LINE', 'SUMMARY_TEXT', 'EXPERIENCE', 'PROJECTS', 'EDUCATION', 'CERTIFICATIONS', 'SKILLS']);
+  const htmlSlots = new Set(['CONTACT_LINE', 'SUMMARY_TEXT', 'EXPERIENCE', 'PROJECTS', 'PUBLICATIONS_SECTION', 'EDUCATION', 'CERTIFICATIONS', 'SKILLS']);
   for (const [key, value] of Object.entries(replacements)) {
     const safe = htmlSlots.has(key) ? String(value ?? '') : escapeHtml(String(value ?? ''));
     html = html.replaceAll(`{{${key}}}`, safe);

@@ -21,7 +21,8 @@
       "apply-to-job": "allow",
       "cv-only": "allow",
       "generic-cv": "allow",
-      "cold-email": "allow"
+      "cold-email": "allow",
+      "phd-motivation-letter": "allow"
     }
   }
 }

@@ -194,9 +194,16 @@
     margin-top: 6px;
   }
 
-  .project-tech strong {
+.project-tech strong {
     font-weight: 700;
     color: #111;
+  }
+
+  /* === PUBLICATIONS === */
+  .pub-status {
+    font-style: italic;
+    font-size: 10.5px;
+    color: #555;
   }
 
   /* === EDUCATION === */
@@ -303,11 +310,14 @@
     <div class="contact-line">{{CONTACT_LINE}}</div>
   </div>
 
-  <!-- PROFESSIONAL SUMMARY -->
+<!-- PROFESSIONAL SUMMARY -->
   <div class="section avoid-break">
     <div class="section-title">{{SECTION_SUMMARY}}</div>
     <div class="summary-text">{{SUMMARY_TEXT}}</div>
   </div>
+
+  <!-- PUBLICATIONS -->
+  {{PUBLICATIONS_SECTION}}
 
   <!-- WORK EXPERIENCE -->
   <div class="section">
@@ -315,7 +325,7 @@
     {{EXPERIENCE}}
   </div>
 
-  <!-- PROJECTS -->
+<!-- PROJECTS -->
   <div class="section">
     <div class="section-title">{{SECTION_PROJECTS}}</div>
     {{PROJECTS}}

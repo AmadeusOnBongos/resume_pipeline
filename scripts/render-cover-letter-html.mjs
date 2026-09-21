@@ -64,6 +64,8 @@ export async function renderCoverLetterHtml({
   resumePath = null,
   paperFormat = 'a4',
   dateText = todayLong(),
+  recipient = '',
+  subject = '',
 } = {}) {
 
   const rawProfile = await readFile(profilePath, 'utf-8');
@@ -103,6 +105,8 @@ export async function renderCoverLetterHtml({
     GITHUB_URL: github.url,
     GITHUB_DISPLAY: github.display,
     DATE: dateText,
+    RECIPIENT: recipient,
+    SUBJECT: subject,
     BODY: wrapParagraphs(bodyText),
   };
 

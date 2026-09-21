@@ -11,6 +11,7 @@ import { renderCoverLetterHtml } from './render-cover-letter-html.mjs';
 import { computeKeywordCoverage } from './keyword-coverage.mjs';
 import { generatePdf } from './generate-pdf.mjs';
 import { validateCoverLetter } from './validate-cover-letter.mjs';
+import { validateMotivationLetter } from './validate-motivation-letter.mjs';
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 
@@ -79,8 +80,9 @@ async function archiveApplication({
   jdPath,
   reportPath,
   pdfOut,
-  coverLetterTxtPath,
-  coverLetterPdfOut
+  letterTxtPath,
+  letterPdfOut,
+  letterKind = 'cover-letter'
 }) {
   const archiveRoot = resolve(projectRoot, 'archive');
   await mkdir(archiveRoot, { recursive: true });
@@ -106,8 +108,8 @@ async function archiveApplication({
   const resumeJsonOut = await copyIfExists(resumeJsonPath, resolve(archiveRoot, dir, 'resume.json'));
   const reportOut = await copyIfExists(reportPath, resolve(archiveRoot, dir, 'report.json'));
   const resumePdfOut = await copyIfExists(pdfOut, resolve(archiveRoot, dir, 'resume.pdf'));
-  const coverLetterTxtOut = await copyIfExists(coverLetterTxtPath, resolve(archiveRoot, dir, 'cover-letter.txt'));
-  const coverLetterPdfOut2 = await copyIfExists(coverLetterPdfOut, resolve(archiveRoot, dir, 'cover-letter.pdf'));
+  const letterTxtOut = await copyIfExists(letterTxtPath, resolve(archiveRoot, dir, `${letterKind}.txt`));
+  const letterPdfOut2 = await copyIfExists(letterPdfOut, resolve(archiveRoot, dir, `${letterKind}.pdf`));
 
   const record = {
     id,
@@ -117,14 +119,15 @@ async function archiveApplication({
     dateApplied: date,
     dateGenerated: date,
     paperFormat,
+    letterKind,
     keywordCoveragePct: coveragePct,
     keywordInjected: injected,
     files: {
       jd: rel(jdOut),
       resumeJson: rel(resumeJsonOut),
       resumePdf: rel(resumePdfOut),
-      coverLetterTxt: rel(coverLetterTxtOut),
-      coverLetterPdf: rel(coverLetterPdfOut2),
+      letterTxt: rel(letterTxtOut),
+      letterPdf: rel(letterPdfOut2),
       report: rel(reportOut)
     },
     notes: notes || ''
@@ -171,6 +174,14 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '- Never invent experience, skills, companies, dates, titles, metrics, education, or certifications.',
     '- Only rephrase and reorder existing truth from the inputs.',
     '- Use JD vocabulary to rephrase existing truth (ethical keyword injection).',
+    '',
+    '## Publications vs thesis project (STRICT)',
+    '- `sections.publications` is OPTIONAL. Include it when the JD explicitly asks for a publication list, or for PhD / research assistant / researcher / academic positions. For industry roles, include it by default when the role is research-leaning and the page budget fits; otherwise omit it to avoid overstuffing the CV.',
+    '- The master thesis project is "Causally Enhanced Gymnasium Environments" in `user/cv.md`. It is the origin of the first-author AAAI manuscript.',
+    '- CASE A: if `sections.publications` is included, render each publication PROJECT-LIKE: a `title` (bold; hyperlink it to the official submission URL when known), an optional italic `status` (e.g. "AAAI-27, Under review" — never invent the venue/policy beyond this), and `bullets` on what the paper is about; the LAST bullet must note it was also developed as the master thesis project at Saarland University. DO NOT also list the "Causally Enhanced Gymnasium Environments" project in `sections.projects`.',
+    '- CASE B: if `sections.publications` is NOT included and the master thesis project is listed in `sections.projects`, its bullets MUST state it was submitted to AAAI and is currently under review.',
+    '- Never list the same work both as a project and as a publication in one resume.',
+    '- Never invent a paper title, co-authors, or venue; if the exact title is unknown, describe the work as bullets only.',
     '',
     '## Context',
     `- Candidate: ${candidateName}`,
@@ -220,7 +231,7 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '',
     '## Static sections (do NOT generate)',
     'Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template.',
-    'Only generate: meta, sections.summary, sections.experience, sections.projects.',
+    'Only generate: meta, sections.summary, sections.experience, sections.projects, and (only when needed, see Publications vs thesis project rule) sections.publications.',
     '',
    '## JSON Schema (must validate)',
     '```json',
@@ -235,18 +246,31 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
   return outPath;
 }
 
-async function writeCoverLetterTask({ jdText, cvText, rawProfileYml, sharedPrompt, coverLetterPrompt, company, role, companyNotesText }) {
-  const outPath = resolve(projectRoot, 'build', 'cover-letter-task.md');
+async function writeLetterTask({
+  jdText,
+  cvText,
+  rawProfileYml,
+  sharedPrompt,
+  letterPrompt,
+  company,
+  role,
+  companyNotesText,
+  labNotesText,
+  metaText,
+  letterBase = 'cover-letter',
+  title = 'Cover Letter'
+}) {
+  const outPath = resolve(projectRoot, 'build', `${letterBase}-task.md`);
   await mkdir(dirname(outPath), { recursive: true });
 
   const companySlug = slugify(company || 'company');
   const roleSlug = slugify(role || 'role');
-  const coverLetterOut = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.txt`);
+  const letterOut = resolve(projectRoot, 'build', `${letterBase}-${companySlug}-${roleSlug}.txt`);
 
   const content = [
-    '# Cover Letter Task (output-only)',
+    `# ${title} Task (output-only)`,
     '',
-    'You are generating a tailored cover letter as plain text only.',
+    `You are generating a tailored ${title.toLowerCase()} as plain text only.`,
     '',
     '## System prompts (follow these)',
     '### shared.md',
@@ -254,9 +278,9 @@ async function writeCoverLetterTask({ jdText, cvText, rawProfileYml, sharedPromp
     sharedPrompt.trim(),
     '```',
     '',
-    '### cover-letter.md',
+    `### ${letterBase}.md`,
     '```md',
-    coverLetterPrompt.trim(),
+    letterPrompt.trim(),
     '```',
     '',
     '## Context',
@@ -274,6 +298,16 @@ async function writeCoverLetterTask({ jdText, cvText, rawProfileYml, sharedPromp
     companyNotesText ? companyNotesText.trim() : null,
     companyNotesText ? '```' : null,
     '',
+    labNotesText ? '### Lab / research group notes (research notes on the group, PI, and key papers)' : null,
+    labNotesText ? '```md' : null,
+    labNotesText ? labNotesText.trim() : null,
+    labNotesText ? '```' : null,
+    '',
+    metaText ? '### Application meta (recipient, subject/reference, validation bounds)' : null,
+    metaText ? '```json' : null,
+    metaText ? metaText.trim() : null,
+    metaText ? '```' : null,
+    '',
     '### Profile (identity + location)',
     '```yml',
     rawProfileYml.trim(),
@@ -285,8 +319,8 @@ async function writeCoverLetterTask({ jdText, cvText, rawProfileYml, sharedPromp
     '```',
     '',
     '## Output reminder',
-    '- Output only the cover letter text.',
-    `- Save it to: \`${coverLetterOut}\``,
+    '- Output only the letter text.',
+    `- Save it to: \`${letterOut}\``,
   ].filter(Boolean).join('\n');
 
   await writeFile(outPath, content, 'utf-8');
@@ -409,6 +443,37 @@ async function validateResumeJson(resume, schemaPath) {
         if (projectPairs < 2) err(`/sections/projects/items/${i}`, 'must contain at least 2 bold **...** phrases across its bullets or tech stack line');
       });
     }
+
+    const publications = sections.publications;
+    if (publications != null) {
+      if (!isObj(publications) || !isArr(publications.entries) || publications.entries.length < 1) {
+        err('/sections/publications', 'if present, must be an object with a non-empty entries array');
+      } else {
+        publications.entries.forEach((entry, i) => {
+          if (!isObj(entry)) return err(`/sections/publications/entries/${i}`, 'must be an object');
+          if (!isStr(entry.title) || entry.title.trim().length < 1) {
+            err(`/sections/publications/entries/${i}/title`, 'must be a non-empty string (the paper/venue title)');
+          }
+          if (entry.url != null && (!isStr(entry.url) || entry.url.trim().length < 1)) {
+            err(`/sections/publications/entries/${i}/url`, 'if present, must be a non-empty string');
+          }
+          if (entry.status != null && (!isStr(entry.status) || entry.status.trim().length < 1)) {
+            err(`/sections/publications/entries/${i}/status`, 'if present, must be a non-empty string');
+          }
+          if (!isArr(entry.bullets) || entry.bullets.length < 1) {
+            err(`/sections/publications/entries/${i}/bullets`, 'must be a non-empty array');
+          } else {
+            entry.bullets.forEach((b, bi) => {
+              if (!isStr(b) || b.trim().length < 20) {
+                err(`/sections/publications/entries/${i}/bullets/${bi}`, 'must be a string length >= 20');
+              } else {
+                for (const msg of boldMarkerProblems(b)) err(`/sections/publications/entries/${i}/bullets/${bi}`, msg);
+              }
+            });
+          }
+        });
+      }
+    }
   }
 
   if (errors.length) {
@@ -422,6 +487,7 @@ async function main() {
   const isContinue = hasFlag(args, '--continue');
   const forceCoverLetter = hasFlag(args, '--cover-letter');
   const skipCoverLetterPrompt = hasFlag(args, '--skip-cover-letter');
+  const motivation = hasFlag(args, '--motivation');
   const quiet = hasFlag(args, '--quiet') || hasFlag(args, '-q');
 
   const jdPath = resolve(projectRoot, getArg(args, '--jd') || 'build/jd.txt');
@@ -430,6 +496,8 @@ async function main() {
   const userDigestPath = resolve(projectRoot, 'user', 'article-digest.md');
   const schemaPath = resolve(projectRoot, 'schemas', 'resume.schema.json');
   const companyNotesPath = resolve(projectRoot, 'build', 'company-notes.md');
+  const labNotesPath = resolve(projectRoot, 'build', 'lab-notes.md');
+  const motivationMetaPath = resolve(projectRoot, 'build', 'motivation-meta.json');
 
   const resumeJsonPath = resolve(projectRoot, 'build', 'resume.json');
   const resumeTexPath = resolve(projectRoot, 'build', 'resume.tex');
@@ -457,8 +525,8 @@ async function main() {
 
     const sharedPromptPath = resolve(projectRoot, 'prompts', 'shared.md');
     const pdfPromptPath = resolve(projectRoot, 'prompts', 'pdf.md');
-    const coverLetterPromptPath = resolve(projectRoot, 'prompts', 'cover-letter.md');
-    for (const p of [sharedPromptPath, pdfPromptPath, coverLetterPromptPath]) {
+    const letterPromptPath = resolve(projectRoot, 'prompts', motivation ? 'motivation-letter.md' : 'cover-letter.md');
+    for (const p of [sharedPromptPath, pdfPromptPath, letterPromptPath]) {
       if (!(await exists(p))) throw new Error(`Required prompt file not found: ${p}`);
     }
 
@@ -470,10 +538,10 @@ async function main() {
     const articleDigestText = (await exists(userDigestPath)) ? await readFile(userDigestPath, 'utf-8') : null;
     const rawProfileYml = await readFile(userProfilePath, 'utf-8');
     const profile = yaml.load(rawProfileYml) || {};
-    const [sharedPrompt, pdfPrompt, coverLetterPrompt] = await Promise.all([
+    const [sharedPrompt, pdfPrompt, letterPrompt] = await Promise.all([
       readFile(sharedPromptPath, 'utf-8'),
       readFile(pdfPromptPath, 'utf-8'),
-      readFile(coverLetterPromptPath, 'utf-8')
+      readFile(letterPromptPath, 'utf-8')
     ]);
 
     const taskPath = await writeAgentTask({
@@ -490,15 +558,20 @@ async function main() {
     });
 
     const companyNotesText = (await exists(companyNotesPath)) ? await readFile(companyNotesPath, 'utf-8') : null;
-    await writeCoverLetterTask({
+    const labNotesText = (await exists(labNotesPath)) ? await readFile(labNotesPath, 'utf-8') : null;
+    const motivationMetaText = (await exists(motivationMetaPath)) ? await readFile(motivationMetaPath, 'utf-8') : null;
+    await writeLetterTask({
       jdText,
       cvText,
       rawProfileYml,
       sharedPrompt,
-      coverLetterPrompt,
+      letterPrompt,
       company,
       role,
-      companyNotesText
+      companyNotesText,
+      labNotesText,
+      metaText: motivationMetaText,
+      ...(motivation ? { letterBase: 'motivation-letter', title: 'Motivation Letter' } : {})
     });
     console.log(taskPath);
 
@@ -546,11 +619,18 @@ async function main() {
   const companySlug = slugify(resume?.meta?.companyName || 'company');
   const roleSlug = slugify(resume?.meta?.roleTitle || 'role');
   const date = todayISO();
+  const letterBase = motivation ? 'motivation-letter' : 'cover-letter';
+  const letterLabel = motivation ? 'motivation-letter' : 'cover-letter';
+  const letterPdfPrefix = motivation ? 'Motivation-Letter' : 'Cover-Letter';
+  const motivationMeta = motivation && (await exists(motivationMetaPath))
+    ? JSON.parse(String(await readFile(motivationMetaPath, 'utf-8')).replace(/^\uFEFF/, '') || '{}')
+    : null;
+  const motivationTemplatePath = resolve(projectRoot, 'templates', 'motivation-letter-template.html');
   const jobUrlPath = resolve(projectRoot, 'build', 'job-url.txt');
   const jobUrl = url || ((await exists(jobUrlPath)) ? (await readFile(jobUrlPath, 'utf-8')).trim() : '');
   const pdfOut = resolve(projectRoot, 'output', `CV-${companySlug}-${roleSlug}-${date}.pdf`);
-  const coverLetterTxtPath2 = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.txt`);
-  const coverLetterHtmlPath2 = resolve(projectRoot, 'build', `cover-letter-${companySlug}-${roleSlug}.html`);
+  const letterTxtPath = resolve(projectRoot, 'build', `${letterBase}-${companySlug}-${roleSlug}.txt`);
+  const letterHtmlPath = resolve(projectRoot, 'build', `${letterBase}-${companySlug}-${roleSlug}.html`);
 
   if (!skipPdf) {
     await compilePdf({ inputPath: resumeTexPath, outputPath: pdfOut });
@@ -579,8 +659,8 @@ async function main() {
     keywordInjected: coverage.injected?.length || 0
   };
 
-  const shouldPrompt = !skipCoverLetterPrompt && !forceCoverLetter && input.isTTY && output.isTTY;
-  const wantCoverLetter = forceCoverLetter || (shouldPrompt ? await (async () => {
+  const shouldPrompt = !motivation && !skipCoverLetterPrompt && !forceCoverLetter && input.isTTY && output.isTTY;
+  const wantCoverLetter = motivation || forceCoverLetter || (shouldPrompt ? await (async () => {
     const rl = readline.createInterface({ input, output });
     try {
       const ans = await rl.question('Generate a cover letter too? (y/N) ');
@@ -591,38 +671,47 @@ async function main() {
   })() : false);
 
   if (wantCoverLetter) {
-    if (!(await exists(coverLetterTxtPath2))) {
-      const taskPath = resolve(projectRoot, 'build', 'cover-letter-task.md');
+    if (!(await exists(letterTxtPath))) {
+      const taskPath = resolve(projectRoot, 'build', `${letterBase}-task.md`);
       outputJson.coverLetter = {
         status: 'missing',
         task: taskPath,
-        requiredOutput: coverLetterTxtPath2,
+        requiredOutput: letterTxtPath,
       };
-      console.error(`cover-letter: requested but missing. Generate it via ${taskPath} -> ${coverLetterTxtPath2}`);
+      console.error(`${letterLabel}: requested but missing. Generate it via ${taskPath} -> ${letterTxtPath}`);
     } else {
-      const res = await validateCoverLetter({ path: coverLetterTxtPath2 });
+      const res = motivation
+        ? await validateMotivationLetter({
+            path: letterTxtPath,
+            minWords: motivationMeta?.minWords ?? 400,
+            maxWords: motivationMeta?.maxWords ?? 650
+          })
+        : await validateCoverLetter({ path: letterTxtPath });
       if (!res.ok) {
-        throw new Error(`Cover letter invalid (${res.words} words): ${res.errors.join('; ')}`);
+        throw new Error(`${letterLabel} invalid (${res.words} words): ${res.errors.join('; ')}`);
       }
 
       const fmt = resume?.meta?.paperFormat || 'a4';
       await renderCoverLetterHtml({
-        coverLetterPath: coverLetterTxtPath2,
-        outputPath: coverLetterHtmlPath2,
+        coverLetterPath: letterTxtPath,
+        outputPath: letterHtmlPath,
         paperFormat: fmt,
         profilePath: userProfilePath,
         resumePath: resumeJsonPath,
+        templatePath: motivation ? motivationTemplatePath : undefined,
+        recipient: motivation ? (motivationMeta?.recipient || '') : '',
+        subject: motivation ? (motivationMeta?.subject || '') : '',
       });
 
-      const clOut = resolve(projectRoot, 'output', `Cover-Letter-${companySlug}-${roleSlug}-${date}.pdf`);
+      const clOut = resolve(projectRoot, 'output', `${letterPdfPrefix}-${companySlug}-${roleSlug}-${date}.pdf`);
       if (!skipPdf) {
-        await generatePdf({ inputPath: coverLetterHtmlPath2, outputPath: clOut, format: fmt });
+        await generatePdf({ inputPath: letterHtmlPath, outputPath: clOut, format: fmt });
       }
 
       outputJson.coverLetter = {
         words: res.words,
-        txt: coverLetterTxtPath2,
-        html: coverLetterHtmlPath2,
+        txt: letterTxtPath,
+        html: letterHtmlPath,
         pdf: skipPdf ? null : clOut,
       };
     }
@@ -643,8 +732,9 @@ async function main() {
     jdPath,
     reportPath,
     pdfOut: skipPdf ? null : pdfOut,
-    coverLetterTxtPath: outputJson.coverLetter?.txt ?? null,
-    coverLetterPdfOut: skipPdf ? null : (outputJson.coverLetter?.pdf ?? null)
+    letterTxtPath: outputJson.coverLetter?.txt ?? null,
+    letterPdfOut: skipPdf ? null : (outputJson.coverLetter?.pdf ?? null),
+    letterKind: letterBase
   });
   outputJson.archive = archive;
 
@@ -656,8 +746,8 @@ async function main() {
     lines.push(`coverage: ${coverage.coveragePct}% (${coverage.total} keywords, ${inj} injected${injList})`);
     const cl = outputJson.coverLetter;
     if (cl) {
-      if (cl.status === 'missing') lines.push(`cover-letter: MISSING -> ${cl.requiredOutput}`);
-      else lines.push(`cover-letter: ${cl.words} words -> ${cl.pdf || cl.txt}`);
+      if (cl.status === 'missing') lines.push(`${letterLabel}: MISSING -> ${cl.requiredOutput}`);
+      else lines.push(`${letterLabel}: ${cl.words} words -> ${cl.pdf || cl.txt}`);
     }
     if (outputJson.archive?.id) lines.push(`archive: ${outputJson.archive.id}`);
     console.log(lines.join('\n'));
