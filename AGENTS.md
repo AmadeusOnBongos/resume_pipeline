@@ -16,6 +16,7 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Resume summaries: implied-first/third person, never "I"/"my", one consistent voice + tense; ≤650 chars (~6 printed lines). Internship/working-student JDs (Werkstudent, Praktikum, HiWi) use the student framing in `user/profile.yml`.
 - Bold key phrases with `**...**` in `resume.json` text (summary ≥3, each job ≥2 bullets, each project ≥2).
 - `templates/cv-template.tex` is LOCKED — edit only when the candidate's static data changes (new email, new degree).
+- LOCKED means "no drift during normal runs", not immutable: edits are allowed during active pipeline work with the user's explicit approval, after clearly stating what will change and why.
 
 ## Archive Safety (inviolable)
 
@@ -35,6 +36,8 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Tooling (repo runs on Windows desktop + Linux Mint laptop):
   - Windows: prepend `C:\Users\haris\AppData\Local\Programs\MiKTeX\miktex\bin\x64` to `$env:Path` before any render/compile command.
   - Linux Mint: TeX Live via apt (`sudo apt install -y texlive-xetex texlive-latex-extra fonts-montserrat`); `xelatex` already on PATH — nothing to do if it already renders.
+- Use the dedicated `Read`/`Glob`/`Grep` tools instead of shell `ls`/`find`/`cat`/`grep` — they return the same information without triggering a permission prompt.
+- When a shell command genuinely needs the user's approval, say in one line what it does and why it is needed, before the approval dialog matters (i.e. don't leave them guessing at a bare prompt).
 
 ## Common Commands
 

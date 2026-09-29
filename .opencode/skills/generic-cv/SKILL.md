@@ -28,20 +28,19 @@ Runs on Windows (desktop) and Linux Mint (laptop).
    - `sections.summary`, `sections.experience`, `sections.projects` grounded strictly in `user/cv.md` + `user/profile.yml` — never invent. Respect `do_not_claim` (e.g. Kubernetes, Terraform, AWS, Cloud, Microservices, Angular). Summary: implied-first/third person, no "I"/"my", ≤650 chars, ≥3 `**bold**` phrases; bullets ≥60 chars, ≥2 `**bold**` per job/project.
 4. **Render each to PDF** (the template `templates/cv-template.tex` is LOCKED; static sections are hardcoded):
    - `node scripts/render-latex.mjs --resume generic/<x>.json --out build/generic-<x>.tex`
-   - `node scripts/compile-pdf.mjs build/generic-<x>.tex output/CV-Generic-<x>-<date>.pdf` (date = `YYYY-MM-DD`)
-   - copy the PDF to `generic/<x>.pdf` (same folder as the JSON, for on-the-go use).
-5. **Optional sanity check** — for each CV: write `build/generic-<x>-keywords.json` as `{"keywords": [...]}` (copied from its `meta.keywords`), then run:
-   `node scripts/keyword-coverage.mjs --resume generic/<x>.json --keywords build/generic-<x>-keywords.json --cv user/cv.md`
-   Expect high coverage and ~0 injected. Clean up the temp keyword files afterwards.
-6. **Report briefly**: the three PDF paths, any keyword-coverage surprises, and a note that the JSONs changed (git diff will show them — review before committing).
+   - `node scripts/compile-pdf.mjs build/generic-<x>.tex generic/<x>.pdf`
+   - PDFs live only in `generic/`, beside the JSONs, for on-the-go use. `compile-pdf.mjs` leaves a scratch `generic/generic-<x>.tex` next to the PDF — delete it afterwards.
+5. **Report briefly**: the three PDF paths and a note that the JSONs were rewritten from current truth.
+
+Do NOT run a keyword-coverage check — these are generic reference CVs, there is no job description to match against, and the skills the check would flag live in the template's hardcoded Skills section rather than in the JSON.
 
 ## Terminal Etiquette
 
 - Keep replies short; the user does not need the reasoning chain.
-- These CVs live in git — regenerated files show as diffs for review; never invent content just to reuse an old bullet.
+- Never invent content just to reuse an old bullet. Note: `generic/` is gitignored (`.gitignore`), so there is no git diff to review — keep the JSONs and PDFs only for on-the-go use.
 
 ## Gotchas
 
 - Rendering does not run `run.mjs` validation — double-check each JSON against the rules in step 3 before rendering.
-- `compile-pdf.mjs` leaves a `resume`/`generics-*.tex` scratch file next to the output PDF (same behavior as the pipeline); `build/*` is scratch, safe to clean.
+- `compile-pdf.mjs` leaves a scratch `generic-<x>.tex` next to the output PDF (same behavior as the pipeline) — delete it so `generic/` holds only the three JSONs and three PDFs. `build/*` is scratch, safe to clean.
 - Don't overwrite `optimistic` facts — if `cv.md` dropped a skill/company, remove it from the generic CVs too (both JSON and PDF).

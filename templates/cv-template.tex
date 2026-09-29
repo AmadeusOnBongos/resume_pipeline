@@ -8,7 +8,15 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage{fontspec}
 
-\setmainfont{Montserrat}
+% Montserrat installs as .otf, .ttf, .woff AND .woff2 on Linux (fonts-montserrat).
+% A plain family lookup can resolve to the .woff2, which xdvipdfmx cannot embed,
+% so prefer the embeddable .otf when present; otherwise fall back to the family
+% name (Windows TTF install).
+\IfFontExistsTF{Montserrat-Regular.otf}{%
+  \setmainfont{Montserrat}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]%
+}{%
+  \setmainfont{Montserrat}%
+}
 
 \setlist[itemize]{noitemsep, topsep=2pt}
 \titleformat{\section}{\large\bfseries\color{MidnightBlue}}{}{0em}{}[\titlerule]
