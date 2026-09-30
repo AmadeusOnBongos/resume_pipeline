@@ -14,15 +14,16 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - US/Canada roles -> `letter`
    - otherwise -> `a4`
 5. Detect role type from JD keywords and match against `framing_rules` in `user/profile.yml`:
-   - Use the matching rule's `lead_with` and `summary_angle` to guide summary rewriting and bullet selection.
+   - Use the matching rule's `lead_with` to guide bullet/project selection and ordering. `summary_angle` is superseded by the canonical summaries in `professional_summaries` and must not be used to write the summary.
    - Set `meta.archetype` to a short label for the detected role type.
    - Internship / working-student JDs: the student framing rule (first entry in `framing_rules`) takes precedence over domain rules; set `meta.archetype` accordingly (e.g. "AI Working Student / Intern").
    - Choose `meta.headerTitle` from `preferences.title_options` in `user/profile.yml`: pick the title that best fits the detected role type. Do NOT copy the applied-for job title verbatim unless it is generic (e.g. "Software Engineer", "Full-Stack Engineer"); a non-generic title like "Founding Research Scientist - World Models & Self-Play" must be replaced with a fitting title from the list (e.g. "Reinforcement Learning Engineer").
 6. Rewrite Professional Summary:
-   - 3-4 sentences, roughly 450-600 characters, must fit within 6 printed lines. Detail belongs in the bullets, not the summary.
+   - The summary text is set by the pipeline from `professional_summaries` in `user/profile.yml` (see step 6a). Do not author it yourself.
+6a. Canonical summary (STRICT, engine-enforced):
+   - `user/profile.yml` → `professional_summaries.summaries` holds three fixed, approved summaries (software / ai_ml / researcher) and `professional_summaries.by_header_title` maps each allowed `meta.headerTitle` to one of them; the engine replaces `sections.summary.text` after you write the JSON. To avoid a mismatched draft, copy the mapped summary into `sections.summary.text` yourself, verbatim, with no `**bold**` markers.
+   - Choosing `meta.headerTitle` therefore also chooses the summary. Never reword, merge, extend, or bold them.
    - keyword-dense (include top keywords naturally)
-   - include an "exit narrative bridge" from `user/profile.yml`
-   - Internship / working-student roles: use `narrative.student_exit_story` as the bridge (enrollment-first) instead of the career-transition `exit_story`. Never open those summaries with the full-time career-pivot story.
    - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
 7. Select 2-4 projects most relevant to the JD (at least 2).
 8. Select and reorder experience bullets by relevance to the JD:
@@ -33,7 +34,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - Always preserve metrics and quantified results from the source.
 9. Inject keywords ethically into existing bullets via rephrasing only. Never inject a technology on the `truth_constraints.do_not_claim` list in `user/profile.yml`.
 10. Mark bold phrases for skimmability: wrap short, high-signal phrases in `**...**` directly in the resume text:
-    - `sections.summary.text`: at least 3 `**...**` phrases.
+     - `sections.summary.text` is the canonical text from `user/profile.yml` — copy it verbatim, never add `**bold**` markers.
     - each `experience.jobs[i].bullets`: at least 2 `**...**` phrases across the job's bullets.
     - each `projects.items[i]`: at least 2 `**...**` phrases across its bullets or `techStackLine`.
     - Bold only small fragments (2-5 words) that carry the strongest signal for this role (e.g. `**Reinforcement Learning**`, `**RAG pipeline**`, `**PyTorch**`). Never wrap entire sentences or bullets. Do NOT set `meta.boldKeywords` (removed).
@@ -54,7 +55,6 @@ Header (name/contact), Education, Skills, and Further Qualifications are hardcod
 Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.projects`.
 
 ## Title adaptation rules (STRICT)
-- Use the preferred Mistral title from `user/profile.yml` when presenting the current Mistral role.
 - The resume header title is `meta.headerTitle`, chosen from `preferences.title_options` in `user/profile.yml`. It must be one of the titles in that list.
 - Do not copy the applied-for job title verbatim into `meta.headerTitle` unless it is generic (e.g. "Software Engineer", "Backend Engineer", "Full-Stack Engineer").
 - For data engineering or analytics JDs, you may adapt job titles for stronger matching only when the revised title is clearly supported by the actual work in `user/cv.md`.

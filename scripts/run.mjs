@@ -1,10 +1,11 @@
 ﻿#!/usr/bin/env node
 
-import { readFile, writeFile, mkdir, access, stat, copyFile } from 'fs/promises';
+import { readFile, writeFile, mkdir, access, stat, copyFile, unlink, readdir } from 'fs/promises';
 import { resolve, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { slugify } from './lib/slugify.mjs';
+import { applyCanonicalSummary } from './lib/summary.mjs';
 import { renderLatex } from './render-latex.mjs';
 import { compilePdf } from './compile-pdf.mjs';
 import { renderCoverLetterHtml } from './render-cover-letter-html.mjs';
@@ -65,6 +66,63 @@ async function copyIfExists(src, dest) {
   return dest;
 }
 
+async function removeIfExists(path) {
+  if (!path) return;
+  try {
+    await unlink(path);
+  } catch {
+    /* nothing to remove */
+  }
+}
+
+async function removeMatching(dir, predicate) {
+  if (!(await exists(dir))) return [];
+  const removed = [];
+  for (const name of await readdir(dir)) {
+    const full = resolve(dir, name);
+    if (!predicate(name)) continue;
+    try {
+      const s = await stat(full);
+      if (!s.isFile()) continue;
+    } catch {
+      continue;
+    }
+    await removeIfExists(full);
+    removed.push(name);
+  }
+  return removed;
+}
+
+// Scratch files a Phase 1 run fully owns and always regenerates. Cleared at the start of
+// every non---continue run so nothing from a previous application can be picked up later.
+// `build/jd.txt` is deliberately NOT cleared: the skill writes the parsed JD before Phase 1.
+// Research notes (company-notes.md / lab-notes.md / motivation-meta.json) are also NOT
+// cleared here because skills write them before Phase 1 too — they are cleared by the
+// skill's Phase 0 step instead, and archived by archiveApplication.
+const PHASE1_OWNED_FILES = [
+  'resume.json',
+  'resume.tex',
+  'resume.html',
+  'resume.pdf',
+  'report.json',
+  'keywords.json',
+  'agent-task.md',
+  'cover-letter-task.md',
+  'motivation-letter-task.md',
+  'job-url.txt',
+];
+
+async function clearPhase1Scratch(buildDir) {
+  for (const name of PHASE1_OWNED_FILES) {
+    await removeIfExists(resolve(buildDir, name));
+  }
+  const letters = await removeMatching(
+    buildDir,
+    (n) => /^(cover-letter|motivation-letter).*\.(txt|html|pdf)$/.test(n),
+  );
+  return [...PHASE1_OWNED_FILES, ...letters];
+}
+
 async function archiveApplication({
   company,
   role,
@@ -82,7 +140,11 @@ async function archiveApplication({
   pdfOut,
   letterTxtPath,
   letterPdfOut,
-  letterKind = 'cover-letter'
+  letterKind = 'cover-letter',
+  companyNotesPath,
+  labNotesPath,
+  motivationMetaPath,
+  jobUrlPath,
 }) {
   const archiveRoot = resolve(projectRoot, 'archive');
   await mkdir(archiveRoot, { recursive: true });
@@ -110,6 +172,10 @@ async function archiveApplication({
   const resumePdfOut = await copyIfExists(pdfOut, resolve(archiveRoot, dir, 'resume.pdf'));
   const letterTxtOut = await copyIfExists(letterTxtPath, resolve(archiveRoot, dir, `${letterKind}.txt`));
   const letterPdfOut2 = await copyIfExists(letterPdfOut, resolve(archiveRoot, dir, `${letterKind}.pdf`));
+  const jobUrlOut = await copyIfExists(jobUrlPath, resolve(archiveRoot, dir, 'job-url.txt'));
+  const companyNotesOut = await copyIfExists(companyNotesPath, resolve(archiveRoot, dir, 'company-notes.md'));
+  const labNotesOut = await copyIfExists(labNotesPath, resolve(archiveRoot, dir, 'lab-notes.md'));
+  const motivationMetaOut = await copyIfExists(motivationMetaPath, resolve(archiveRoot, dir, 'motivation-meta.json'));
 
   const record = {
     id,
@@ -128,7 +194,11 @@ async function archiveApplication({
       resumePdf: rel(resumePdfOut),
       letterTxt: rel(letterTxtOut),
       letterPdf: rel(letterPdfOut2),
-      report: rel(reportOut)
+      report: rel(reportOut),
+      jobUrlFile: rel(jobUrlOut),
+      companyNotes: rel(companyNotesOut),
+      labNotes: rel(labNotesOut),
+      motivationMeta: rel(motivationMetaOut)
     },
     notes: notes || ''
   };
@@ -147,7 +217,6 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
 
   const candidateName = profile?.candidate?.full_name || 'Candidate';
   const exitStory = profile?.narrative?.exit_story || '';
-  const studentExitStory = profile?.narrative?.student_exit_story || '';
 
   const content = [
     '# Resume JSON Task (output-only)',
@@ -175,11 +244,11 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '- Only rephrase and reorder existing truth from the inputs.',
     '- Use JD vocabulary to rephrase existing truth (ethical keyword injection).',
     '',
-    '## Publications vs thesis project (STRICT)',
+    '## Publications vs degree project (STRICT)',
     '- `sections.publications` is OPTIONAL. Include it when the JD explicitly asks for a publication list, or for PhD / research assistant / researcher / academic positions. For industry roles, include it by default when the role is research-leaning and the page budget fits; otherwise omit it to avoid overstuffing the CV.',
-    '- The master thesis project is "Causally Enhanced Gymnasium Environments" in `user/cv.md`. It is the origin of the first-author AAAI manuscript.',
-    '- CASE A: if `sections.publications` is included, render each publication PROJECT-LIKE: a `title` (bold; hyperlink it to the official submission URL when known), an optional italic `status` (e.g. "AAAI-27, Under review" — never invent the venue/policy beyond this), and `bullets` on what the paper is about; the LAST bullet must note it was also developed as the master thesis project at Saarland University. DO NOT also list the "Causally Enhanced Gymnasium Environments" project in `sections.projects`.',
-    '- CASE B: if `sections.publications` is NOT included and the master thesis project is listed in `sections.projects`, its bullets MUST state it was submitted to AAAI and is currently under review.',
+    '- Take every publication fact (title, venue, review status, URL, degree project) verbatim from `user/cv.md`. Never restate one from memory or from a previous application.',
+    '- CASE A: if `sections.publications` is included, render each publication PROJECT-LIKE: a `title` (bold; hyperlink it to the official submission URL when `user/cv.md` gives one), an optional italic `status` (verbatim from `user/cv.md` — never invent a venue or policy), and `bullets` on what the paper is about; the LAST bullet must note the degree project it was developed as. DO NOT also list that same project in `sections.projects`.',
+    '- CASE B: if `sections.publications` is NOT included and that degree project is listed in `sections.projects`, its bullets MUST state its publication status exactly as written in `user/cv.md`.',
     '- Never list the same work both as a project and as a publication in one resume.',
     '- Never invent a paper title, co-authors, or venue; if the exact title is unknown, describe the work as bullets only.',
     '',
@@ -188,13 +257,12 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     `- Target company: ${company}`,
     `- Target role: ${role}`,
     exitStory ? `- Exit story: ${exitStory}` : null,
-    studentExitStory ? `- Student exit story (for internship / working-student applications use this INSTEAD of the Exit story): ${studentExitStory}` : null,
     '',
     '## Required fields (STRICT)',
     `- Set \`meta.companyName\` exactly to: ${company}`,
     `- Set \`meta.roleTitle\` exactly to: ${role}`,
     '- Set `meta.headerTitle` to the title from `preferences.title_options` in user/profile.yml that best fits the role type (match via framing_rules / archetype). Do NOT copy the applied-for job title verbatim unless it is generic (e.g. Software Engineer, Full-Stack Engineer).',
-    '- Wrap short high-signal phrases per section in `**...**` directly in the resume text (summary: at least 3, each experience job: at least 2 across bullets, each project: at least 2 across bullets or tech stack line). Bold only small fragments (2-5 words) that carry the strongest signal for this role (e.g. `**RAG pipeline**`, `**PyTorch**`). Never wrap whole sentences. Do NOT set `meta.boldKeywords`.',
+    '- Wrap short high-signal phrases per section in `**...**` directly in the resume text (each experience job: at least 2 across bullets, each project: at least 2 across bullets or tech stack line). Bold only small fragments (2-5 words) that carry the strongest signal for this role (e.g. `**RAG pipeline**`, `**PyTorch**`). Never wrap whole sentences. Do NOT set `meta.boldKeywords`.',
     '',
     '## Inputs',
     '### Profile (truth source for identity + exit story)',
@@ -223,7 +291,7 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '2) Detect JD language -> meta.jdLanguage (en default).',
     '3) Choose meta.paperFormat: US/Canada roles -> letter, otherwise 4.',
     '4) Detect role type from JD keywords and match framing_rules in user/profile.yml -> set meta.archetype. If the JD is an internship or working-student role, the student framing rule (first entry) takes precedence.',
-    '5) Rewrite summary: 3-4 sentences, ~450-600 characters, must fit within 6 printed lines. Keyword-dense + include the exit narrative bridge (for internship/working-student JDs use the Student exit story instead). STRICT voice: implied-first/third person, never "I"/"my"; present tense for current work, past only within the historical clause; one consistent voice.',
+    '5) Professional summary: DO NOT author it. Copy `sections.summary.text` verbatim from `professional_summaries.summaries` in user/profile.yml, using the key that `professional_summaries.by_header_title` maps your `meta.headerTitle` to. Use it word-for-word, with no `**bold**` markers, no rewording, and no additions. (The engine overwrites the field with the canonical text before rendering, so any other version is discarded.)',
     '6) Select 2-4 projects most relevant to the JD (at least 2).',
     '7) Select and reorder experience bullets by JD relevance; keep role-appropriate bullet counts; do not fabricate; preserve metrics.',
     '8) Verify claims: every technology/domain/tool claim must trace to user/cv.md. Never write anything from truth_constraints.do_not_claim in user/profile.yml, even if it lowers keyword coverage.',
@@ -327,7 +395,7 @@ async function writeLetterTask({
   return outPath;
 }
 
-async function validateResumeJson(resume, schemaPath) {
+async function validateResumeJson(resume, schemaPath, canonicalSummaryText = null) {
   // Minimal, dependency-free validator that enforces the same constraints as schemas/resume.schema.json.
   // (The schema file is still the authoritative contract for agents and external validators.)
   const errors = [];
@@ -392,7 +460,12 @@ async function validateResumeJson(resume, schemaPath) {
       }
       for (const msg of boldMarkerProblems(sections.summary.text)) err('/sections/summary/text', msg);
       const summaryPairs = countBoldPairs(sections.summary.text);
-      if (summaryPairs < 3) err('/sections/summary/text', 'must contain at least 3 bold **...** phrases');
+      // Canonical summaries from user/profile.yml are fixed, approved, unbolded text.
+      if (summaryPairs === 0 && sections.summary.text !== canonicalSummaryText) {
+        err('/sections/summary/text', 'must contain at least 3 bold **...** phrases');
+      } else if (summaryPairs > 0 && summaryPairs < 3) {
+        err('/sections/summary/text', 'must contain at least 3 bold **...** phrases');
+      }
     }
 
     const jobs = sections.experience?.jobs;
@@ -503,6 +576,7 @@ async function main() {
   const resumeTexPath = resolve(projectRoot, 'build', 'resume.tex');
   const keywordsPath = resolve(projectRoot, 'build', 'keywords.json');
   const reportPath = resolve(projectRoot, 'build', 'report.json');
+  const jobUrlPath = resolve(projectRoot, 'build', 'job-url.txt');
 
   const company = getArg(args, '--company');
   const role = getArg(args, '--role');
@@ -513,6 +587,8 @@ async function main() {
 
   if (!isContinue) {
     if (!company || !role) throw new Error('Missing required args: --company "..." --role "..."');
+
+    await clearPhase1Scratch(resolve(projectRoot, 'build'));
 
     for (const p of [jdPath, userCvPath, userProfilePath, schemaPath]) {
       if (!(await exists(p))) {
@@ -576,9 +652,13 @@ async function main() {
     console.log(taskPath);
 
     if (url) {
-      await writeFile(resolve(projectRoot, 'build', 'job-url.txt'), `${url.trim()}\n`, 'utf-8');
+      await writeFile(jobUrlPath, `${url.trim()}\n`, 'utf-8');
     }
     return;
+  }
+
+  if (!(await exists(jdPath))) {
+    throw new Error(`Missing ${jdPath}. The parsed JD for this application must exist before Phase 2 (write it with Phase 1's --jd path).`);
   }
 
   if (!(await exists(resumeJsonPath))) {
@@ -587,7 +667,37 @@ async function main() {
 
   const resumeRaw = await readFile(resumeJsonPath, 'utf-8');
   const resume = JSON.parse(resumeRaw.replace(/^\uFEFF/, ''));
-  await validateResumeJson(resume, schemaPath);
+
+  // Guard against shipping the previous application's resume: Phase 2 always renders the
+  // JD in build/jd.txt, so a stale resume.json would be silently paired with the new JD.
+  if (company || role) {
+    const resumeCompany = resume?.meta?.companyName || '';
+    const resumeRole = resume?.meta?.roleTitle || '';
+    if (company && resumeCompany && slugify(resumeCompany) !== slugify(company)) {
+      throw new Error(
+        `build/resume.json is for company "${resumeCompany}" but this run was started with --company "${company}".\n` +
+        'It belongs to a previous application. Re-run Phase 1 for this job (build/jd.txt is regenerated for it).',
+      );
+    }
+    if (role && resumeRole && slugify(resumeRole) !== slugify(role)) {
+      throw new Error(
+        `build/resume.json is for role "${resumeRole}" but this run was started with --role "${role}".\n` +
+        'It belongs to a previous application. Re-run Phase 1 for this job.',
+      );
+    }
+  }
+
+  // Canonical summary is engine-owned: `meta.headerTitle` selects one of the three fixed
+  // texts in user/profile.yml, so the JSON on disk is normalized before validation and the
+  // normalized text is what gets rendered and archived.
+  const profileForSummary = await loadProfile(userProfilePath);
+  const canonical = applyCanonicalSummary(resume, profileForSummary);
+  for (const w of canonical.warnings) console.error(`warning: ${w}`);
+  if (canonical.applied && canonical.changed) {
+    await writeFile(resumeJsonPath, `${JSON.stringify(resume, null, 2)}\n`, 'utf-8');
+  }
+
+  await validateResumeJson(resume, schemaPath, canonical.text);
 
   if (formatOverride === 'a4' || formatOverride === 'letter') {
     resume.meta.paperFormat = formatOverride;
@@ -626,7 +736,6 @@ async function main() {
     ? JSON.parse(String(await readFile(motivationMetaPath, 'utf-8')).replace(/^\uFEFF/, '') || '{}')
     : null;
   const motivationTemplatePath = resolve(projectRoot, 'templates', 'motivation-letter-template.html');
-  const jobUrlPath = resolve(projectRoot, 'build', 'job-url.txt');
   const jobUrl = url || ((await exists(jobUrlPath)) ? (await readFile(jobUrlPath, 'utf-8')).trim() : '');
   const pdfOut = resolve(projectRoot, 'output', `CV-${companySlug}-${roleSlug}-${date}.pdf`);
   const letterTxtPath = resolve(projectRoot, 'build', `${letterBase}-${companySlug}-${roleSlug}.txt`);
@@ -734,7 +843,11 @@ async function main() {
     pdfOut: skipPdf ? null : pdfOut,
     letterTxtPath: outputJson.coverLetter?.txt ?? null,
     letterPdfOut: skipPdf ? null : (outputJson.coverLetter?.pdf ?? null),
-    letterKind: letterBase
+    letterKind: letterBase,
+    companyNotesPath,
+    labNotesPath,
+    motivationMetaPath,
+    jobUrlPath
   });
   outputJson.archive = archive;
 

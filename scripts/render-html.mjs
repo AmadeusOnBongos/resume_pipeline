@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
+import { getCanonicalSummary } from './lib/summary.mjs';
 import { escapeHtml, stripProtocol, renderInlineStrong } from './lib/text.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -202,6 +203,10 @@ export async function renderHtml({
   const header = resume?.header || {};
   const headerLinks = header?.links || {};
 
+  // Same engine-owned summary rule as render-latex: canonical text for this headerTitle.
+  const canonicalHtml = getCanonicalSummary(profile, resume?.meta?.headerTitle || resume?.meta?.roleTitle);
+  const summaryTextHtml = canonicalHtml.text || resume?.sections?.summary?.text || '';
+
   const name = must(header?.name || profile?.candidate?.full_name, 'Missing resume.header.name or profile candidate.full_name');
   const email = must(header?.email || profile?.candidate?.email, 'Missing resume.header.email or profile candidate.email');
   const phone = String(header?.phone || profile?.candidate?.phone || '').trim();
@@ -218,7 +223,7 @@ export async function renderHtml({
     NAME: name,
     CONTACT_LINE: renderContactLine({ phone, email, linkedin, github, portfolio }),
     SECTION_SUMMARY: 'Professional Summary',
-    SUMMARY_TEXT: renderInlineStrong(resume?.sections?.summary?.text || ''),
+    SUMMARY_TEXT: renderInlineStrong(summaryTextHtml),
     SECTION_EXPERIENCE: 'Work Experience',
     EXPERIENCE: renderExperience(resume?.sections?.experience?.jobs),
     SECTION_PROJECTS: 'Projects',

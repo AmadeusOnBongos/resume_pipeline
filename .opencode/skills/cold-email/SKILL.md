@@ -49,7 +49,7 @@ Report the chosen contact (named or functional) and the bridge points briefly.
 
 - `meta.archetype` from `user/archetypes.md` best matching the target domain; `meta.headerTitle` from `preferences.title_options`; `meta.companyName: "Generic"`; `meta.jdLanguage: "en"` (unless the group's page is clearly non-English and you re-check with the user); `meta.paperFormat: "a4"`.
 - `meta.keywords`: 15-20 honest terms drawn from the research that trace to specific lines in `user/cv.md`. There is no JD forcing coverage - quality over quantity; missing is fine, injecting is not.
-- Write `build/resume-<target>.json` per `prompts/pdf.md` + `schemas/resume.schema.json`: summary 450-600 chars, implied-first/third person, no "I"/"my", >=3 `**bold**`; bullets >=60 chars, >=2 `**bold**` per job and per project; never `truth_constraints.do_not_claim`; never invent.
+- Write `build/resume-<target>.json` per `prompts/pdf.md` + `schemas/resume.schema.json`: summary copied verbatim from `professional_summaries` in `user/profile.yml` for the chosen `meta.headerTitle` (no bold, no rewording); bullets >=60 chars, >=2 `**bold**` per job and per project; never `truth_constraints.do_not_claim`; never invent.
 - Optional sanity: write `build/resume-<target>-keywords.json` as `{"keywords":[...]}` (from the above), run `node scripts/keyword-coverage.mjs --resume build/resume-<target>.json --keywords build/resume-<target>-keywords.json --cv user/cv.md`, expect ~100% / ~0 injected; clean up the temp file.
 
 ## Rendering CV (Mode A)
@@ -69,14 +69,14 @@ Follow `prompts/shared.md` + `prompts/cover-letter.md` spirit:
 - Plain text: `Subject:` line first, then a blank line, then the body. No markdown bullets/link-markdown in the body (URLs as plain text are fine), no emojis.
 - No em dash (`—`) or en dash (`–`); no smart quotes.
 - Never mention the tooling, pipeline, or AI agent used to produce the email/CV (no "generated this", no resume pipeline, no opencode).
-- Never reference projects/tools not present in `user/cv.md` / `user/profile.yml`. Never claim anything on `truth_constraints.do_not_claim`. Never imply current employment (refer to DFKI as "most recent work").
+- Never reference projects/tools not present in `user/cv.md` / `user/profile.yml`. Never claim anything on `truth_constraints.do_not_claim`. Never imply current employment — refer to the most recent role in `user/cv.md` as "most recent work".
 - Be specific: cite the actual paper/project/need you found. No generic flattery; never open with cliches ("I hope this email finds you well", "I am writing to express my interest", "I would love the opportunity", "passionate about", "cutting-edge", ...). The validator blocks these.
 - English only (matches `preferences.language`).
 
 ## Mode A email structure (~250-300 words)
 
 1. **Greeting + hook** (1-2 sentences): address the named contact, open directly with *their* work ("Your recent work on X / Your group's Y project caught my attention because...").
-2. **Who you are** (2-3 sentences): recent MSc in Informatics/AI (grade 1.8), DFKI research experience, first-author paper on causal RL submitted to AAAI (under review), work across RL/CV/LLMs - tied to *their* domain.
+2. **Who you are** (2-3 sentences): degree, grade, research experience, publication status, and domains — all drawn verbatim from `user/cv.md` and tied to *their* domain. Never restate these from memory; if the CV does not say it, do not claim it.
 3. **Bridge** (2-3 sentences): 2-4 concrete overlaps between their work/open need and your `user/cv.md` facts (papers, code, thesis, bank-grade engineering skill if relevant).
 4. **The ask + close** (2-3 sentences): research groups/professors - do they have openings for research assistants, PhD positions, or working-student (HiWi) roles? Companies - introduce yourself with CV attached and state the kind of role you'd fit. Mention the attached PDF, note you are in Saarbruecken (or open to relocation if true), give GitHub/LinkedIn, sign with full name. Short close ("Thanks for your time." or similar - no long robotic closers).
 
@@ -100,7 +100,7 @@ Must pass: word count, `Subject:` present, CV attachment referenced, no em/en da
 
 - Keep replies short: report the `outreach/` email path, the CV PDF path (Mode A) or reused PDF (Mode B), and whether the contact is named or functional.
 - Do not narrate tool calls or dump research notes.
-- Emails are git-tracked in `outreach/`; regenerated ones show as diffs for review.
+- `outreach/` is gitignored, so emails are local-only; keep them as the outreach log and do not rely on git diffs for review.
 
 ## Gotchas
 

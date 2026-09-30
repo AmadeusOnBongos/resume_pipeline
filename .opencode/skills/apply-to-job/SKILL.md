@@ -1,6 +1,6 @@
 ---
 name: apply-to-job
-description: Generate a tailored resume + cover letter application for a job posting. Use when the user shares a job URL or posting text (LinkedIn, jobs.dfki.de, Ashby, Workday, Lever, Greenhouse, company careers page) or asks to apply, prepare a resume, write a cover letter, or make an application. Produces resume.json, LaTeX/PDF rendering, keyword coverage report, cover-letter validation, and archive. Load ONLY for job-application tasks.
+description: Generate a tailored resume + cover letter application for a job posting. Use when the user shares a job URL or posting text (any ATS or company careers page) or asks to apply, prepare a resume, write a cover letter, or make an application. Produces resume.json, LaTeX/PDF rendering, keyword coverage report, cover-letter validation, and archive. Load ONLY for job-application tasks.
 ---
 
 # Apply-to-Job Workflow
@@ -27,8 +27,8 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 ## Workflow
 
 1. **Get the JD.** Fetch the posting text and save to `build/jd.txt`. Prefer fetching over asking the user to paste. If the site is JS-rendered (e.g. Workday) and the fetch comes back empty, ask the user to paste the JD text.
-2. **Check state.** Run `node scripts/state.mjs` first (terse). Note whether `build/` still holds a previous job's files; if so, they can be deleted.
-3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md`.
+2. **Check state.** Run `node scripts/state.mjs` first (terse). If `build/` still holds a previous job's research (`company-notes.md`, `lab-notes.md`, `motivation-meta.json`, `job-url.txt`), delete those four files now, before writing any new ones — leftovers from an old application must never leak into this one's letter task or archive. Never delete `build/jd.txt`, `output/`, `generic/`, or anything under `archive/`.
+3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (and clears its own stale scratch).
 4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
 5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
 6. **Phase 2 (resume PDF).** Run: `node scripts/run.mjs --continue --cover-letter --quiet`. If it reports `cover-letter: requested but missing...`, proceed to step 7; otherwise a cover letter already exists.
@@ -40,17 +40,16 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 ## resume.json Rules (also enforced by validation)
 
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml`. Never copy the job title verbatim unless generic ("Software Engineer").
-- Summary: 450–600 chars, implied-first/third person, no "I"/"my", one voice/tense, ≥3 `**bold**` phrases.
+- Summary: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (the engine enforces it; see `scripts/lib/summary.mjs`). It is chosen by `meta.headerTitle` via `professional_summaries.by_header_title`, must be one of the three fixed texts, and carries no `**bold**` markers.
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
 - Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
 - `meta.keywords`: 15–20 honest keywords from the JD that match true experience. Goal is ≥70% coverage with few/zero injected.
-- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, list the master thesis project ("Causally Enhanced Gymnasium Environments") is NOT added to projects; if omitted and the thesis project appears, its bullets must state it was submitted to AAAI and is under review. Never list the same work twice. For academic positions use the `academic-application` skill instead.
+- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the degree project it came from is NOT also added to `sections.projects`; if omitted and that project appears in projects, its bullets must state its publication status exactly as written in `user/cv.md`. Never list the same work twice. For academic positions use the `academic-application` skill instead.
 
 ## Cover Letter Rules
 
 - Follow `build/cover-letter-task.md` and `prompts/cover-letter.md`. Address the contact person by name when known. State the position/ref, draw one-to-two honest bridges between your research and the role, note locale/logistics only if relevant (relocation, start availability).
-- German policy: apply unless the JD explicitly requires German. Skip only when German is a stated requirement.
-- If the task references `narrative.student_exit_story` but `user/profile.yml` has no such key, fall back to the career `exit_story` with an honest framing.
+- German policy: apply to German-language postings as normal — plenty of German postings do not actually require German, and the CV/letter are still written in `preferences.language`. Skip a posting only when its JD explicitly states German is required.
 
 ## Terminal Etiquette
 

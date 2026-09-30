@@ -13,8 +13,8 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Never claim anything under `truth_constraints.do_not_claim` in `user/profile.yml` (Kubernetes, Terraform, AWS, Cloud, Microservices, Angular) even if the JD asks — rephrase adjacent true work instead.
 - Never mention the resume pipeline or the AI tooling in any generated application (no "generated this application", no opencode/pipeline) — see `prompts/shared.md`.
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml` — never copy the applied-for job title verbatim unless generic (e.g. "Software Engineer").
-- Resume summaries: implied-first/third person, never "I"/"my", one consistent voice + tense; ≤650 chars (~6 printed lines). Internship/working-student JDs (Werkstudent, Praktikum, HiWi) use the student framing in `user/profile.yml`.
-- Bold key phrases with `**...**` in `resume.json` text (summary ≥3, each job ≥2 bullets, each project ≥2).
+- Resume summary is engine-owned: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (three fixed texts; `by_header_title` picks one from `meta.headerTitle`, default `ai_ml_engineer`). Never author, reword, or bold it; `run.mjs` overwrites the field before validation/render. Each must stay ≤650 chars (~6 printed lines).
+- Bold key phrases with `**...**` in `resume.json` text (each job ≥2 bullets, each project ≥2). The summary is exempt: canonical text carries no bold markers.
 - `templates/cv-template.tex` is LOCKED — edit only when the candidate's static data changes (new email, new degree).
 - LOCKED means "no drift during normal runs", not immutable: edits are allowed during active pipeline work with the user's explicit approval, after clearly stating what will change and why.
 

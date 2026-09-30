@@ -21,8 +21,8 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## Workflow
 
 1. **Get the JD.** Fetch the posting text and save to `build/jd.txt`. Prefer fetching over asking the user to paste. If the site is JS-rendered (e.g. Workday) and the fetch comes back empty, ask the user to paste the JD text.
-2. **Check state.** Run `node scripts/state.mjs` first (terse). Note whether `build/` still holds a previous job's files; if so, they can be deleted.
-3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (ignore the letter task).
+2. **Check state.** Run `node scripts/state.mjs` first (terse). If `build/` still holds a previous application's research (`company-notes.md`, `lab-notes.md`, `motivation-meta.json`, `job-url.txt`), delete those four files now, before writing any new ones. Never delete `build/jd.txt`, `output/`, `generic/`, or anything under `archive/`.
+3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (ignore the letter task) and clears its own stale scratch.
 4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
 5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
 6. **Render (resume PDF + archive).** Run: `node scripts/run.mjs --continue --quiet`. Do NOT pass `--cover-letter`. This renders the resume PDF and archives the application with no cover letter.
@@ -31,11 +31,11 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## resume.json Rules
 
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml`. Never copy the job title verbatim unless generic ("Software Engineer").
-- Summary: 450–600 chars, implied-first/third person, no "I"/"my", one voice/tense, ≥3 `**bold**` phrases.
+- Summary: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (the engine enforces it; see `scripts/lib/summary.mjs`). It is chosen by `meta.headerTitle` via `professional_summaries.by_header_title`, must be one of the three fixed texts, and carries no `**bold**` markers.
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
 - Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
 - `meta.keywords`: 15–20 honest JD keywords that match true experience. Goal ≥70% coverage with few/zero injected.
-- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the master thesis project ("Causally Enhanced Gymnasium Environments") is NOT added to projects; if omitted and the thesis project appears, its bullets must state it was submitted to AAAI and is under review. Never list the same work twice.
+- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the degree project it came from is NOT also added to projects; if omitted and that project appears, its bullets must state its publication status exactly as written in `user/cv.md`. Never list the same work twice.
 
 ## Terminal Etiquette
 

@@ -22,20 +22,20 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## Workflow
 
 1. **Get the JD.** Fetch the posting text → `build/jd.txt`. If the site is JS-rendered and the fetch is empty, ask the user to paste it.
-2. **Check state.** `node scripts/state.mjs` (terse). Old `build/` files can be deleted.
-3. **Parse posting facts** → `build/motivation-meta.json`:
+2. **Check state.** `node scripts/state.mjs` (terse). If `build/` still holds a previous application's research (`company-notes.md`, `lab-notes.md`, `motivation-meta.json`, `job-url.txt`), delete those four files now, before writing steps 3–4's new ones — stale research must not leak into this application's letter task or archive. Never delete `build/jd.txt`, `output/`, `generic/`, or anything under `archive/`.
+3. **Parse posting facts** → `build/motivation-meta.json`. Copy values verbatim from the posting; use the placeholder form and omit keys the posting does not state:
    ```json
    {
-     "recipient": "Prof. Dr. Andrew Straw\nFaculty of Biology\nHauptstraße 1\n79104 Freiburg",
-     "subject": "PhD Position in Honey Bee Visual Navigation - Profile 1 (ref. 00005148)",
+     "recipient": "<named contact, department, postal address exactly as printed in the posting>",
+     "subject": "<exact posting title, plus the reference number in parentheses when the posting gives one>",
      "minWords": 400,
      "maxWords": 500,
-     "profile": "Profile 1: Reinforcement Learning and Computational Modeling"
+     "profile": "<profile/track name, only when the posting lists several>"
    }
    ```
    Capture from the JD: reference number (Kennziffer) — mandatory in subject when given, the named contact/address, which profile/track to apply under, the posting's stated length (override minWords/maxWords), required materials, referee count, language, deadline.
 4. **Research the group** → `build/lab-notes.md`: the PI/lab, what they study, 1–2 concrete recent works/frameworks/tools (from the JD itself, the lab website, and/or paper pages). Only claims you can cite are allowed in the letter.
-5. **Phase 1.** `node scripts/run.mjs --company "University of Freiburg" --role "<short truthful role>" --url "<URL>" --motivation`
+5. **Phase 1.** `node scripts/run.mjs --company "<institution or company name>" --role "<short truthful role>" --url "<URL>" --motivation`
    → writes `build/agent-task.md` + `build/motivation-letter-task.md` (letter task includes lab-notes + motivation-meta when present).
 6. **Read** `build/agent-task.md` fully — authoritative resume instruction.
 7. **Write** `build/resume.json`. For academic positions **always include `sections.publications`** (Case A). Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
@@ -43,31 +43,32 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 9. **Write the motivation letter** to the exact "Save it to:" path from `build/motivation-letter-task.md` (e.g. `build/motivation-letter-<company-slug>-<role-slug>.txt`), following that task + `build/lab-notes.md` + `build/motivation-meta.json`.
 10. **Validate:** `node scripts/validate-motivation-letter.mjs <path>` (add `--min-words/--max-words` only if the posting overrides). Must pass: 400–500 words, no em dash `—`, no pipeline mentions.
 11. **Phase 2 (letter PDF + archive).** Re-run `node scripts/run.mjs --continue --motivation --quiet` — renders the letter and archives.
-12. **Report briefly:** PDF paths, keyword coverage %, injected keywords, honest-gap flags, and the **user-side materials checklist**: transcripts + degree certificates (+ certified translations for any non-EU/foreign-language documents the posting requires), referee contact details (2–3, no letters) on the application, single combined PDF if the portal asks, English proficiency proof if stated, and the deadline (Freiburg: 30 Sep 2026, ref 00005148, via the portal). Never generate these — they are user steps.
+12. **Report briefly:** PDF paths, keyword coverage %, injected keywords, honest-gap flags, and the **user-side materials checklist**: transcripts + degree certificates (+ certified translations for any non-EU/foreign-language documents the posting requires), referee contact details (2–3, no letters) on the application, single combined PDF if the portal asks, English proficiency proof if stated, and the posting's own deadline and reference number with the submission route. Never generate these — they are user steps.
 
 ## resume.json Rules (enforced by validation + schema)
 
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml` (PhD positions are typically not read by automated screeners; use the closest existing option, e.g. "Reinforcement Learning Engineer", do not invent a PhD-specific title).
-- Summary ≤650 chars, implied-first/third person, no "I"/"my", ≥3 `**bold**` phrases.
+- Summary ≤650 chars: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml`, selected by `meta.headerTitle` via `by_header_title`. No bold markers, no rewording.
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project.
 - `meta.keywords`: 15–20 honest JD keywords matching true experience; goal ≥70% coverage.
 - Never claim anything under `truth_constraints.do_not_claim`.
-- `sections.publications` model: `{ "entries": [{ "title": string, "url"?: string, "status"?: string, "bullets": [string] }] }`, rendered only when present. Render PROJECT-LIKE: bold title (hyperlinked to the official submission URL when known) + optional italic status in parentheses (e.g. "AAAI-27, Under review" — never invent venue facts) + bullets on what the paper is about; LAST bullet notes it was also developed as the master thesis project at Saarland University.
-- `sections.projects`: for academic positions use **exactly 2 relevant projects (max 2)**. One major project is already covered as `sections.publications` and again inside the relevant work-experience role's bullets, so the projects section should carry only the 2 strongest remaining signals — each chosen to support a distinctive JD keyword (e.g. a generative/LLM project, a predictive-modeling project). Do NOT repeat projects already visible in work-experience bullets or the publication (e.g. the person re-identification work already appears under the DFKI Interactive Machine Learning role; the master thesis appears only as the publication).
+- `sections.publications` model: `{ "entries": [{ "title": string, "url"?: string, "status"?: string, "bullets": [string] }] }`, rendered only when present. Render PROJECT-LIKE: bold title (hyperlinked to the official submission URL when known) + optional italic status in parentheses (verbatim from `user/cv.md` — never invent venue facts) + bullets on what the paper is about; LAST bullet notes the degree project it originated from, exactly as written in `user/cv.md`.
+- `sections.projects`: for academic positions use **exactly 2 relevant projects (max 2)**. One major piece of work is already covered as `sections.publications` and again inside the relevant work-experience role's bullets, so the projects section should carry only the 2 strongest remaining signals — each chosen to support a distinctive JD keyword (e.g. a generative/LLM project, a predictive-modeling project). Do NOT repeat projects already visible in work-experience bullets or in the publication entry; check `user/cv.md` to see which work those already cover.
 
 ## Publications vs thesis project (STRICT, all CVs)
 
-- **Case A** (always for PhD/RA/researcher): include `sections.publications` — project-like entry: titled manuscript (hyperlinked to the OpenReview submission) + italic "(AAAI-27, Under review)" + bullets on what the paper is about + a LAST bullet noting it was also developed as the master thesis project at Saarland University. **Do NOT** also list the "Causally Enhanced Gymnasium Environments" thesis project in `sections.projects`. With the thesis (publication) and its coverage in the work-experience bullets, `sections.projects` carries **exactly 2** other projects (per the Rules above).
-- **Case B** (only when publications are omitted): the thesis project may appear in projects, but its bullets MUST state it was submitted to AAAI and is under review.
+- Read the publication and degree-project facts from `user/cv.md`; never restate a venue, title, or review status from memory or from a previous run.
+- **Case A** (always for PhD/RA/researcher): include `sections.publications` — project-like entry: the manuscript as titled in `user/cv.md` (hyperlinked to its official submission URL when known) + italic status verbatim from `user/cv.md` + bullets on what the paper is about + a LAST bullet noting the degree project it came from. **Do NOT** also list that same project in `sections.projects`. With it (as a publication) and its coverage in the work-experience bullets, `sections.projects` carries **exactly 2** other projects (per the Rules above).
+- **Case B** (only when publications are omitted): that project may appear in `sections.projects`, but its bullets MUST state its publication status exactly as written in `user/cv.md`.
 - Never list the same work twice (project AND publication) in one resume.
 
 ## Motivation Letter Rules
 
 - Address the named recipient from the posting. State the position, the reference number, and the profile applied under in the subject line.
 - First person, formal academic restraint, 400–500 words. Answer: why this topic (tied to your thesis/manuscript), why this group (cite 1–2 real items), what you contribute (evidenced methods), what topics you'd most like to work on within the project, brief long-term goals.
-- Curb enthusiasm and honesty gap: do NOT claim your experience mirrors the lab's research. If the domain is new to you (e.g. insect navigation vs general RL), say so plainly early and point at the 1–2 aspects that genuinely overlap. Never write "precisely the setting I want to work in" or "the ideal point of connection".
+- Curb enthusiasm and honesty gap: do NOT claim your experience mirrors the group's research. If the domain is new to you (e.g. a field outside your own specialisms), say so plainly early and point at the 1–2 aspects that genuinely overlap. Never write "precisely the setting I want to work in" or "the ideal point of connection".
 - Keep contributions accurate: if one project produced the manuscript, say so; do not let separate (unpublished) projects read as the published one.
-- Never mention the pipeline/tooling/agent. Never repeat CV bullets wholesale. No invented titles/venues/acceptance status — the manuscript is titled truthfully (use the exact title the candidate gives; never fabricate) and its status is "submitted to AAAI, currently under review" and nothing more.
+- Never mention the pipeline/tooling/agent. Never repeat CV bullets wholesale. No invented titles/venues/acceptance status — manuscript titles, venues, and review status come verbatim from `user/cv.md`, never from a previous run or from memory.
 
 ## Terminal Etiquette
 
@@ -79,6 +80,6 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 
 - Re-running Phase 2 is idempotent within the same day (archive id embeds the date).
 - `build/job-url.txt` is written by Phase 1 when a URL is given.
-- Company/role flags drive archive + filenames; keep them short and accurate (e.g. company "University of Freiburg", role "PhD RL Modeling").
+- Company/role flags drive archive + filenames; keep them short and accurate (e.g. company "<institution name>", role "<short truthful role>"). They must match the posting, not a previous application.
 - Per-run `meta` layout flags exist (schema-documented, NOT defaults): `meta.hideFurtherQualifications`, `meta.compactSkills`. Only set them when a posting's explicit length cap (e.g. "CV max 2 pages") demands it. Trimming decisions themselves are post-specific, not to be repeated blindly.
 - Want to also follow up with a cold email to the PI after applying? Run this skill first, then load the `cold-email` skill.

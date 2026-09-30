@@ -3,6 +3,7 @@
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { getCanonicalSummary, loadProfile } from './lib/summary.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, '..');
@@ -150,6 +151,7 @@ export async function renderLatex({
   resumePath = resolve(projectRoot, 'build', 'resume.json'),
   templatePath = lockedTemplatePath,
   outputPath = resolve(projectRoot, 'build', 'resume.tex'),
+  profilePath = resolve(projectRoot, 'user/profile.yml'),
 } = {}) {
   if (resolve(templatePath) !== lockedTemplatePath) {
     throw new Error(`LaTeX template is locked to ${lockedTemplatePath}`);
@@ -158,6 +160,12 @@ export async function renderLatex({
   const resumeRaw = await readFile(resumePath, 'utf-8');
   const resume = JSON.parse(resumeRaw.replace(/^\uFEFF/, ''));
   const template = await readFile(templatePath, 'utf-8');
+
+  // The summary is engine-owned: render the canonical text for this headerTitle so a stale
+  // or hand-edited build/resume.json can never reach the PDF.
+  const summaryProfile = await loadProfile(profilePath);
+  const canonical = getCanonicalSummary(summaryProfile, resume?.meta?.headerTitle || resume?.meta?.roleTitle);
+  const summaryText = canonical.text || resume?.sections?.summary?.text || '';
 
   const roleTitle = must(resume?.meta?.headerTitle || resume?.meta?.roleTitle, 'Missing resume.meta.roleTitle');
   const experience = renderExperience(resume?.sections?.experience?.jobs);
@@ -179,7 +187,7 @@ export async function renderLatex({
 
   const replacements = {
     ROLE_TITLE: escapeLatex(roleTitle),
-    SUMMARY_TEXT: renderInlineStrongLatex(resume?.sections?.summary?.text || ''),
+    SUMMARY_TEXT: renderInlineStrongLatex(summaryText),
     EXPERIENCE: experience,
     PROJECTS: projects,
     PUBLICATIONS: publications,
@@ -204,7 +212,8 @@ async function main() {
     throw new Error(`--template is not supported. LaTeX template is locked to ${lockedTemplatePath}`);
   }
   const outputPath = resolve(projectRoot, getArg(args, '--out') || 'build/resume.tex');
-  const out = await renderLatex({ resumePath, outputPath });
+  const profilePath = resolve(projectRoot, getArg(args, '--profile') || 'user/profile.yml');
+  const out = await renderLatex({ resumePath, outputPath, profilePath });
   console.log(out);
 }
 
