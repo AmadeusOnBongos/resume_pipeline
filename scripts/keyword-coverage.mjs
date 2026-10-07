@@ -30,8 +30,13 @@ function collectText(resume) {
     for (const b of job.bullets || []) parts.push(b);
   }
   for (const p of resume?.sections?.projects?.items || []) {
-    parts.push(p.name, p.techStackLine);
-    for (const b of p.descriptionBullets || []) parts.push(b);
+    // Schema fields are `title` + `bullets` (same shape as publications entries).
+    parts.push(p.title, p.techStackLine);
+    for (const b of p.bullets || []) parts.push(b);
+  }
+  for (const e of resume?.sections?.publications?.entries || []) {
+    parts.push(e.title, e.status);
+    for (const b of e.bullets || []) parts.push(b);
   }
   for (const e of resume?.sections?.education?.items || []) parts.push(e.title, e.org, e.year, e.desc);
   for (const c of resume?.sections?.certifications?.items || []) parts.push(c.title, c.org, c.year);
