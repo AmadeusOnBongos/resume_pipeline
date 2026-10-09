@@ -55,6 +55,7 @@ export function applyCanonicalSummary(resume, profile) {
     return {
       applied: false,
       key,
+      text: null,
       changed: false,
       warnings: [`professional_summaries.summaries.${key} is missing from user/profile.yml; kept the resume's own summary text`],
     };
@@ -64,7 +65,7 @@ export function applyCanonicalSummary(resume, profile) {
   if (!resume.sections.summary) resume.sections.summary = {};
   const changed = resume.sections.summary.text !== text;
   resume.sections.summary.text = text;
-  return { applied: true, key, changed, warnings };
+  return { applied: true, key, text, changed, warnings };
 }
 
 export async function loadProfile(profilePath) {

@@ -63,4 +63,4 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 - `build/job-url.txt` is written by Phase 1 when a URL is given.
 - `generic/*.json` (ai-researcher, ai-engineer, software-engineer) are standalone reference CVs for on-the-go applications while travelling. The pipeline never reads them; refresh them via the `generic-cv` skill when the profile changes.
 - Company/role flags drive archive + filenames; keep them short and accurate.
-- Want to also cold-email HR/the team for this application? Run this skill first, then load the `cold-email` skill (Mode B reuses the CV PDF).
+- The `cold-email` skill covers cold outreach only (it attaches an existing `generic/` CV); it does not write follow-ups for a submitted application.

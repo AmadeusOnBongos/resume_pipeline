@@ -31,8 +31,6 @@ const BLOCKLIST = [
   'i am excited about',
   "i'm excited about",
   'thank you for your time and consideration',
-  'looking forward to hearing from you',
-  'look forward to hearing from you',
   'passionate about',
   'i am confident that',
   'it would be a pleasure',
@@ -47,7 +45,7 @@ const BLOCKLIST = [
 const EMOJI_RE =
   /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}\u{1F1E6}-\u{1F1FF}]/u;
 
-export async function validateColdEmail({ path, minWords = 120, maxWords = 300 } = {}) {
+export async function validateColdEmail({ path, minWords = 200, maxWords = 250 } = {}) {
   const raw = await readFile(path, 'utf-8');
   const text = String(raw || '').replace(/^\uFEFF/, '');
   const body = text.trim();
@@ -81,8 +79,8 @@ async function main() {
   const args = process.argv.slice(2);
   const positional = args.filter((a) => !a.startsWith('-'));
   const inPath = resolve(projectRoot, positional[0] || 'outreach/cold-email.txt');
-  const minWords = Number(getArg(args, '--min')) || 120;
-  const maxWords = Number(getArg(args, '--max')) || 300;
+  const minWords = Number(getArg(args, '--min')) || 200;
+  const maxWords = Number(getArg(args, '--max')) || 250;
   const res = await validateColdEmail({ path: inPath, minWords, maxWords });
   if (!res.ok) {
     console.error(`cold-email validation failed: ${res.errors.join('; ')}`);

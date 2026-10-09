@@ -32,7 +32,7 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - `build/*` is scratch, safe to delete between jobs. Only `output/*.pdf` matters; `archive/` is the permanent application log.
 - When the user provides a job URL or posting text, load the `apply-to-job` skill and follow it.
 - For PhD / research assistant / researcher applications or when the posting is an academic position asking for a motivation letter, load the `academic-application` skill instead.
-- For outreach (cold email to professors/research groups/companies, or an HR follow-up to a submitted application), load the `cold-email` skill.
+- For outreach (cold email to professors/research groups/companies), load the `cold-email` skill — email only, sent with an existing `generic/` CV; it does not cover follow-ups on a submitted application.
 - Tooling (repo runs on Windows desktop + Linux Mint laptop):
   - Windows: prepend `C:\Users\haris\AppData\Local\Programs\MiKTeX\miktex\bin\x64` to `$env:Path` before any render/compile command.
   - Linux Mint: TeX Live via apt (`sudo apt install -y texlive-xetex texlive-latex-extra fonts-montserrat`); `xelatex` already on PATH — nothing to do if it already renders.

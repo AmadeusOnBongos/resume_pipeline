@@ -82,4 +82,4 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 - `build/job-url.txt` is written by Phase 1 when a URL is given.
 - Company/role flags drive archive + filenames; keep them short and accurate (e.g. company "<institution name>", role "<short truthful role>"). They must match the posting, not a previous application.
 - Per-run `meta` layout flags exist (schema-documented, NOT defaults): `meta.hideFurtherQualifications`, `meta.compactSkills`. Only set them when a posting's explicit length cap (e.g. "CV max 2 pages") demands it. Trimming decisions themselves are post-specific, not to be repeated blindly.
-- Want to also follow up with a cold email to the PI after applying? Run this skill first, then load the `cold-email` skill.
+- The `cold-email` skill covers cold outreach only (it attaches an existing `generic/` CV, not this application's tailored one) and does not write follow-ups.
