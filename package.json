@@ -10,6 +10,8 @@
     "run": "node scripts/run.mjs",
     "run:q": "node scripts/run.mjs --quiet",
     "state": "node scripts/state.mjs",
+    "clean:build": "node scripts/clean-build.mjs",
+    "clean:build:dry": "node scripts/clean-build.mjs --dry-run",
     "render:latex": "node scripts/render-latex.mjs",
     "compile:pdf": "node scripts/compile-pdf.mjs",
     "render:cover-letter": "node scripts/render-cover-letter-html.mjs",

@@ -22,7 +22,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## Workflow
 
 1. **Get the JD.** Fetch the posting text → `build/jd.txt`. If the site is JS-rendered and the fetch is empty, ask the user to paste it.
-2. **Check state.** `node scripts/state.mjs` (terse). If `build/` still holds a previous application's research (`company-notes.md`, `lab-notes.md`, `motivation-meta.json`, `job-url.txt`), delete those four files now, before writing steps 3–4's new ones — stale research must not leak into this application's letter task or archive. Never delete `build/jd.txt`, `output/`, `generic/`, or anything under `archive/`.
+2. **Check state.** `node scripts/state.mjs` (terse), then `npm run clean:build` to clear the previous application's stale scratch before writing steps 3–4's new files (preview with `npm run clean:build:dry`). It removes prior research notes, letters, and pipeline artifacts; `build/jd.txt` is deleted only when an identical copy is already in `archive/`. Never delete `output/`, `generic/`, or anything under `archive/`.
 3. **Parse posting facts** → `build/motivation-meta.json`. Copy values verbatim from the posting; use the placeholder form and omit keys the posting does not state:
    ```json
    {
@@ -65,8 +65,8 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## Motivation Letter Rules
 
 - Address the named recipient from the posting. State the position, the reference number, and the profile applied under in the subject line.
-- First person, formal academic restraint, 400–500 words. Answer: why this topic (tied to your thesis/manuscript), why this group (cite 1–2 real items), what you contribute (evidenced methods), what topics you'd most like to work on within the project, brief long-term goals.
-- Curb enthusiasm and honesty gap: do NOT claim your experience mirrors the group's research. If the domain is new to you (e.g. a field outside your own specialisms), say so plainly early and point at the 1–2 aspects that genuinely overlap. Never write "precisely the setting I want to work in" or "the ideal point of connection".
+- First person, formal academic restraint, 400–500 words. Answer: why this topic (tied to your thesis/manuscript), why this group (cite 1–2 real items), what you contribute (evidenced methods), and a brief long-term direction. Include a 2–3 topic research-interests paragraph ONLY when the posting explicitly asks for research interests, a proposal, or intended topics; never restate the JD task list, and never frame the project's exact intersection as a lifelong goal.
+- Curb enthusiasm and honesty gap: do NOT claim your experience mirrors the group's research. If the domain is new to you (e.g. a field outside your own specialisms), say so plainly early and point at the 1–2 aspects that genuinely overlap. Never write "precisely the setting I want to work in", "the ideal point of connection", or present the project's exact combination as your lifelong goal.
 - Keep contributions accurate: if one project produced the manuscript, say so; do not let separate (unpublished) projects read as the published one.
 - Never mention the pipeline/tooling/agent. Never repeat CV bullets wholesale. No invented titles/venues/acceptance status — manuscript titles, venues, and review status come verbatim from `user/cv.md`, never from a previous run or from memory.
 

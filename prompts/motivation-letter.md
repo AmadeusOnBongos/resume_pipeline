@@ -10,6 +10,8 @@
 ## Voice and tone (STRICT)
 - First person ("I"). Formal academic register: measured, evidence-driven, restrained. No clichés ("passionate", "from childhood I knew", "dream opportunity"), no hype, no over-promising.
 - Curb enthusiasm. Do NOT claim or imply your experience already matches the lab's work. Never write "this is what I have been working toward", "precisely the setting I want to work in", or that the lab's paper is "the ideal point of connection" to your research. Express interest as a student of the field, not as an arriving expert.
+- No destiny framing: do not present the project's exact research combination as your lifelong goal, or call it the intersection you have always wanted to work at. It is fine to say you are still shaping your direction and are broadly interested in the surrounding field.
+- No checklist padding: do not add a separate "topics I would like to work on" paragraph unless the posting explicitly asks for research interests, a research proposal, or intended topics. A letter that has already covered fit, gaps, and contribution does not need a restated task list.
 - Honest gaps: when the posting's domain differs from your background, SAY SO plainly early in the letter ("this is new to me, I would enter as a learner") and then point to 1–2 aspects that genuinely overlap with work you have done. Do not force a perfect connection; a credible partial overlap beats a polished stretch.
 - Academic honesty: do not claim expertise you cannot evidence. Do not overstate the contribution of past work. Admit genuine scope honestly if relevant (e.g. single-author scale of a project).
 - Never restate the CV line by line, and never repeat an entire bullet from the resume. Reference the CV only to say what the reader can find there.
@@ -21,8 +23,8 @@
   1. Why this topic/project for you — a research motivation tied to the specific science of the posting, not a generic interest.
   2. Why this group/supervisor — evidence you engaged with their real work: cite 1–2 concrete items (a paper, framework, or tool of theirs, from `build/lab-notes.md`) and how it connects to your research direction.
   3. What you will contribute — concrete, evidence-based research readiness: methods, models, and tools you have actually used (from `user/cv.md`), in relation to the project's needs.
-  4. What you would most like to work on inside the advertised project — 2–3 specific research questions/topics within its scope (include when the posting asks for it).
-  5. Longer-term research goals — brief, honest direction for after the PhD.
+  4. Research interests inside the project — include 2–3 specific questions ONLY when the posting explicitly asks for research interests, a research proposal, or intended topics. Otherwise omit this paragraph entirely; do not restate the project's task list or turn it into a checklist. When included, at least one item must go beyond the JD wording and name a genuine question, tension, or uncertainty you would want to investigate.
+  5. Longer-term direction — one short, honest sentence. Express broad research interests (which may include areas outside the project) rather than mirroring the project's exact intersection. If the posting offers a PhD, say you would be glad to discuss it; never claim this project is the precise intersection you have always wanted or that it has been your long-term plan.
 - Readiness paragraph: independent/self-directed research evidence (thesis, first-author manuscript, building experimental frameworks) without adjectives.
 - German/European formalities: use the formal letter layout (sender block, recipient block, place and date, subject/reference line, closing with signature). Letter language follows the posting's stated language, defaulting to `preferences.language` in `user/profile.yml`.
 - Only mention "why Germany/this institution" if it adds real, non-generic signal and space allows.
@@ -50,5 +52,5 @@
 3) Research motivation: why this topic/project for you (tie to your thesis + manuscript)
 4) Why this group/supervisor (evidence from lab-notes / JD)
 5) What you contribute (methods/models/tools, evidenced) + readiness for independent research
-6) Topics you would most like to work on within the project (2–3 specific ones; include when the posting asks for it)
-7) Brief long-term research goals + close
+6) Research interests inside the project (2–3 specific ones; ONLY if the posting explicitly asks for research interests, a proposal, or intended topics, otherwise omit this paragraph)
+7) Brief long-term direction (broad interests, PhD openness if offered) + close

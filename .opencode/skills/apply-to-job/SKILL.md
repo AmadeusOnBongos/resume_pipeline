@@ -27,7 +27,7 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 ## Workflow
 
 1. **Get the JD.** Fetch the posting text and save to `build/jd.txt`. Prefer fetching over asking the user to paste. If the site is JS-rendered (e.g. Workday) and the fetch comes back empty, ask the user to paste the JD text.
-2. **Check state.** Run `node scripts/state.mjs` first (terse). If `build/` still holds a previous job's research (`company-notes.md`, `lab-notes.md`, `motivation-meta.json`, `job-url.txt`), delete those four files now, before writing any new ones — leftovers from an old application must never leak into this one's letter task or archive. Never delete `build/jd.txt`, `output/`, `generic/`, or anything under `archive/`.
+2. **Check state.** Run `node scripts/state.mjs` first (terse), then `npm run clean:build` to clear the previous job's stale scratch (preview with `npm run clean:build:dry`). It removes prior research notes, letters, and pipeline artifacts; `build/jd.txt` is deleted only when an identical copy is already in `archive/`. Never delete `output/`, `generic/`, or anything under `archive/`.
 3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (and clears its own stale scratch).
 4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
 5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.

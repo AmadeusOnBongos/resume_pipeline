@@ -44,6 +44,7 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Phase 1: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>" [--motivation]`
 - Phase 2: `node scripts/run.mjs --continue --cover-letter --quiet` (use `--motivation` for PhD motivation letters)
 - Status: `node scripts/state.mjs`
+- Clean scratch: `npm run clean:build` (preview with `npm run clean:build:dry`; `build/jd.txt` is removed only when an identical copy is already in `archive/`)
 - Cover letter check: `node scripts/validate-cover-letter.mjs <path>`
 
 ## Structure
