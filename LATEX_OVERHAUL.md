@@ -131,7 +131,7 @@ Everything else stays the same: task file generation, keyword extraction, covera
 Pushed the template further toward the full overhaul:
 
 - `templates/cv-template.tex` now **hardcodes** name, contact, Education, Skills, and Further Qualifications.
-- `resume.json` now carries **only dynamic content**: `meta.roleTitle`, `summary`, `experience`, `projects` (2-4).
+- `resume.json` now carries **only dynamic content**: `meta.roleTitle`, `summary`, `experience`, `projects` (2-3, ordered most relevant first).
 - Placeholder delimiter switched from `{{KEY}}` to `[[KEY]]` to avoid LaTeX brace collisions (the old `\textbf{ {{NAME}} }` inserted stray spaces).
 - Header/education/skills are no longer regenerated per job — the agent only tailors summary, bullets, and project selection.
 - `schemas/resume.schema.json`, `scripts/run.mjs` validation, `prompts/pdf.md`, and `AGENTS.md` updated to match.

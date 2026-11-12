@@ -51,6 +51,78 @@ async function loadProfile(profilePath) {
   return yaml.load(raw) || {};
 }
 
+function matchesConditionalRole(job, rule) {
+  const role = String(job?.role || '').trim().toLowerCase();
+  const ruleRole = String(rule?.role || '').trim().toLowerCase();
+  if (!role || !ruleRole) return false;
+  return role === ruleRole || role.includes(ruleRole) || ruleRole.includes(role);
+}
+
+function conditionalRoleScore(job, rule, jdText) {
+  const jd = String(jdText || '').toLowerCase();
+  const keywords = Array.isArray(rule?.include_when_jd_mentions) ? rule.include_when_jd_mentions : [];
+  return keywords.reduce((count, keyword) => (
+    jd.includes(String(keyword).toLowerCase()) ? count + 1 : count
+  ), 0);
+}
+
+function findLeastRelevantConditionalJob(resume, conditionalRules, jdText) {
+  const jobs = resume?.sections?.experience?.jobs || [];
+  let best = null;
+  for (let i = 0; i < jobs.length; i += 1) {
+    const rule = conditionalRules.find((r) => matchesConditionalRole(jobs[i], r));
+    if (!rule) continue;
+    const score = conditionalRoleScore(jobs[i], rule, jdText);
+    if (best == null || score < best.score || (score === best.score && i > best.index)) {
+      best = { index: i, score };
+    }
+  }
+  return best ? best.index : -1;
+}
+
+// Enforces the 2-page budget in the required order: conditional roles first,
+// then the least relevant project, checking after every drop.
+async function fitResumeToPageLimit({
+  resume,
+  resumeJsonPath,
+  resumeTexPath,
+  buildPdfPath,
+  maxPages,
+  profile,
+  jdText,
+  profilePath,
+}) {
+  const dropped = { roles: [], projects: [] };
+  let pageCount = 0;
+
+  const renderAndCompile = async () => {
+    await writeFile(resumeJsonPath, `${JSON.stringify(resume, null, 2)}\n`, 'utf-8');
+    await renderLatex({ resumePath: resumeJsonPath, outputPath: resumeTexPath, profilePath });
+    const result = await compilePdf({ inputPath: resumeTexPath, outputPath: buildPdfPath });
+    pageCount = result.pageCount;
+  };
+
+  await renderAndCompile();
+  if (pageCount <= maxPages) return { pageCount, dropped };
+
+  const conditionalRules = profile?.preferences?.role_selection?.conditional || [];
+  while (pageCount > maxPages) {
+    const index = findLeastRelevantConditionalJob(resume, conditionalRules, jdText);
+    if (index < 0) break;
+    const [job] = resume.sections.experience.jobs.splice(index, 1);
+    dropped.roles.push(`${job.role} @ ${job.company}`);
+    await renderAndCompile();
+  }
+
+  while (pageCount > maxPages && (resume?.sections?.projects?.items?.length || 0) > 2) {
+    const project = resume.sections.projects.items.pop();
+    dropped.projects.push(project.name);
+    await renderAndCompile();
+  }
+
+  return { pageCount, dropped };
+}
+
 async function readJsonStore(path) {
   try {
     return JSON.parse(await readFile(path, 'utf-8'));
@@ -245,12 +317,31 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '- Use JD vocabulary to rephrase existing truth (ethical keyword injection).',
     '',
     '## Publications vs degree project (STRICT)',
-    '- `sections.publications` is OPTIONAL. Include it when the JD explicitly asks for a publication list, or for PhD / research assistant / researcher / academic positions. For industry roles, include it by default when the role is research-leaning and the page budget fits; otherwise omit it to avoid overstuffing the CV.',
+    '- `sections.publications` is OPTIONAL. Include it when the JD explicitly asks for a publication list, or for PhD / research assistant / researcher / academic positions. For industry roles, omit it unless the JD explicitly asks for a publication list.',
     '- Take every publication fact (title, venue, review status, URL, degree project) verbatim from `user/cv.md`. Never restate one from memory or from a previous application.',
-    '- CASE A: if `sections.publications` is included, render each publication PROJECT-LIKE: a `title` (bold; hyperlink it to the official submission URL when `user/cv.md` gives one), an optional italic `status` (verbatim from `user/cv.md` — never invent a venue or policy), and `bullets` on what the paper is about; the LAST bullet must note the degree project it was developed as. DO NOT also list that same project in `sections.projects`.',
+    '- CASE A: if `sections.publications` is included, render each publication PROJECT-LIKE: a `title` (bold; hyperlink it to the official submission URL when `user/cv.md` gives one), an optional italic `status` (verbatim from `user/cv.md` — never invent a venue or policy), and `bullets` on what the paper is about; the LAST bullet must note the degree project it was developed as. DO NOT also list that same project in `sections.projects` (absolute rule).',
     '- CASE B: if `sections.publications` is NOT included and that degree project is listed in `sections.projects`, its bullets MUST state its publication status exactly as written in `user/cv.md`.',
     '- Never list the same work both as a project and as a publication in one resume.',
     '- Never invent a paper title, co-authors, or venue; if the exact title is unknown, describe the work as bullets only.',
+    '',
+    '## Length budget (STRICT)',
+    '- The rendered CV must fit within 2 A4 pages. The engine enforces this and fails the run if it does not.',
+    '- Space-saving order is strict: (1) drop less relevant roles, (2) drop the least relevant project (3 -> 2), (3) only then condense bullets. Check the page count after each drop and stop as soon as the CV fits 2 pages.',
+    '- Never drop a core role to save space; only the conditional roles described below may be dropped.',
+    '',
+    '## Experience vs projects (STRICT)',
+    '- Experience bullets describe what the candidate did, what they learned, and what they contributed to the role/project.',
+    '- Project bullets describe technical details, challenges faced, and how they were overcome. A project may expand on work hinted at in experience, but it must add technical depth rather than restating experience bullets.',
+    '- Projects are ordered most relevant first. Select 2-3; use 3 only when each adds a distinct signal and the CV still fits 2 pages.',
+    '- If `sections.publications` is rendered, never list the publication\'s source project in `sections.projects` (absolute rule).',
+    '- Otherwise, duplicate-looking projects are allowed only if they add technical depth and the CV still fits 2 pages; if the CV exceeds 2 pages, drop the least relevant project.',
+    '',
+    '## Role selection (STRICT)',
+    '- Follow `preferences.role_selection` in user/profile.yml when present.',
+    '- Always include the roles listed under `always_include`.',
+    '- Include a role listed under `conditional` only when the JD matches its `include_when_jd_mentions` keywords.',
+    '- If a role is included, keep its content complete: 5-6 bullets for highly relevant roles, 4 for less relevant roles. Never fabricate a bullet to reach a count; truth constraints win.',
+    '- Do not shorten an included role\'s bullets to save space until all other space-saving measures have been tried.',
     '',
     '## Context',
     `- Candidate: ${candidateName}`,
@@ -289,16 +380,16 @@ async function writeAgentTask({ jdText, cvText, articleDigestText, profile, rawP
     '## Tailoring steps',
     '1) Extract 15-20 JD keywords/phrases (store in meta.keywords).',
     '2) Detect JD language -> meta.jdLanguage (en default).',
-    '3) Choose meta.paperFormat: US/Canada roles -> letter, otherwise 4.',
+    '3) Choose meta.paperFormat: US/Canada roles -> letter, otherwise a4.',
     '4) Detect role type from JD keywords and match framing_rules in user/profile.yml -> set meta.archetype. If the JD is an internship or working-student role, the student framing rule (first entry) takes precedence.',
     '5) Professional summary: DO NOT author it. Copy `sections.summary.text` verbatim from `professional_summaries.summaries` in user/profile.yml, using the key that `professional_summaries.by_header_title` maps your `meta.headerTitle` to. Use it word-for-word, with no `**bold**` markers, no rewording, and no additions. (The engine overwrites the field with the canonical text before rendering, so any other version is discarded.)',
-    '6) Select 2-4 projects most relevant to the JD (at least 2).',
-    '7) Select and reorder experience bullets by JD relevance; keep role-appropriate bullet counts; do not fabricate; preserve metrics.',
+    '6) Select 2-3 projects most relevant to the JD, ordered most relevant first. Default to 2; use 3 only when each adds a distinct signal and the CV still fits 2 pages.',
+    '7) Select roles and reorder experience bullets by JD relevance using `preferences.role_selection`; keep 5-6 bullets for highly relevant roles and 4 for less relevant roles; do not fabricate; preserve metrics.',
     '8) Verify claims: every technology/domain/tool claim must trace to user/cv.md. Never write anything from truth_constraints.do_not_claim in user/profile.yml, even if it lowers keyword coverage.',
     '9) Set meta.headerTitle from preferences.title_options (best fit for the role type; do not copy the job title verbatim unless generic) and mark bold phrases with `**...**` markers (see pdf.md step 10).',
     '',
     '## Static sections (do NOT generate)',
-    'Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template.',
+    'Header (name/contact), Education, and Skills are hardcoded in the LaTeX template.',
     'Only generate: meta, sections.summary, sections.experience, sections.projects, and (only when needed, see Publications vs thesis project rule) sections.publications.',
     '',
    '## JSON Schema (must validate)',
@@ -478,7 +569,7 @@ async function validateResumeJson(resume, schemaPath, canonicalSummaryText = nul
         }
         if (job.location != null && !isStr(job.location)) err(`/sections/experience/jobs/${j}/location`, 'must be a string');
         if (!isArr(job.bullets) || job.bullets.length < 1) err(`/sections/experience/jobs/${j}/bullets`, 'must be a non-empty array');
-        else if (job.bullets.length > 12) err(`/sections/experience/jobs/${j}/bullets`, 'must have <= 12 items');
+        else if (job.bullets.length > 6) err(`/sections/experience/jobs/${j}/bullets`, 'must have <= 6 items');
         else {
           job.bullets.forEach((b, i) => {
             if (!isStr(b) || b.trim().length < 60) err(`/sections/experience/jobs/${j}/bullets/${i}`, 'must be a string length >= 60');
@@ -493,7 +584,7 @@ async function validateResumeJson(resume, schemaPath, canonicalSummaryText = nul
     }
 
     const projects = sections.projects?.items;
-    if (!isArr(projects) || projects.length < 2 || projects.length > 4) err('/sections/projects/items', 'must be an array with 2-4 items');
+    if (!isArr(projects) || projects.length < 2 || projects.length > 3) err('/sections/projects/items', 'must be an array with 2-3 items, ordered most relevant first');
     else {
       projects.forEach((p, i) => {
         if (!isObj(p)) return err(`/sections/projects/items/${i}`, 'must be an object');
@@ -501,6 +592,7 @@ async function validateResumeJson(resume, schemaPath, canonicalSummaryText = nul
         if (p.badge != null && !isStr(p.badge)) err(`/sections/projects/items/${i}/badge`, 'must be a string');
         if (p.techStackLine != null && !isStr(p.techStackLine)) err(`/sections/projects/items/${i}/techStackLine`, 'must be a string');
         if (!isArr(p.descriptionBullets) || p.descriptionBullets.length < 1) err(`/sections/projects/items/${i}/descriptionBullets`, 'must be a non-empty array');
+        else if (p.descriptionBullets.length > 4) err(`/sections/projects/items/${i}/descriptionBullets`, 'must have <= 4 items');
         else {
           p.descriptionBullets.forEach((b, bi) => {
             if (!isStr(b)) err(`/sections/projects/items/${i}/descriptionBullets/${bi}`, 'must be a string');
@@ -574,6 +666,7 @@ async function main() {
 
   const resumeJsonPath = resolve(projectRoot, 'build', 'resume.json');
   const resumeTexPath = resolve(projectRoot, 'build', 'resume.tex');
+  const buildPdfPath = resolve(projectRoot, 'build', 'resume.pdf');
   const keywordsPath = resolve(projectRoot, 'build', 'keywords.json');
   const reportPath = resolve(projectRoot, 'build', 'report.json');
   const jobUrlPath = resolve(projectRoot, 'build', 'job-url.txt');
@@ -584,6 +677,11 @@ async function main() {
   const skipPdf = hasFlag(args, '--skip-pdf');
   const url = getArg(args, '--url');
   const notes = getArg(args, '--notes');
+  const maxPagesArg = getArg(args, '--max-pages');
+  const maxPages = maxPagesArg == null ? 2 : Number(maxPagesArg);
+  if (!Number.isFinite(maxPages) || maxPages < 1) {
+    throw new Error(`Invalid --max-pages value: ${maxPagesArg}`);
+  }
 
   if (!isContinue) {
     if (!company || !role) throw new Error('Missing required args: --company "..." --role "..."');
@@ -714,7 +812,7 @@ async function main() {
     profilePath: userProfilePath
   });
 
-  const coverage = await computeKeywordCoverage({ resumePath: resumeJsonPath, keywordsPath });
+  let coverage = await computeKeywordCoverage({ resumePath: resumeJsonPath, keywordsPath });
 
   const profile = await loadProfile(userProfilePath);
 
@@ -741,13 +839,42 @@ async function main() {
   const letterTxtPath = resolve(projectRoot, 'build', `${letterBase}-${companySlug}-${roleSlug}.txt`);
   const letterHtmlPath = resolve(projectRoot, 'build', `${letterBase}-${companySlug}-${roleSlug}.html`);
 
+  let pageCount = null;
+  let autoTrimmed = null;
+
   if (!skipPdf) {
-    await compilePdf({ inputPath: resumeTexPath, outputPath: pdfOut });
+    const jdText = await readFile(jdPath, 'utf-8');
+    const fit = await fitResumeToPageLimit({
+      resume,
+      resumeJsonPath,
+      resumeTexPath,
+      buildPdfPath,
+      maxPages,
+      profile,
+      jdText,
+      profilePath: userProfilePath,
+    });
+    pageCount = fit.pageCount;
+    autoTrimmed = fit.dropped;
+
+    if (pageCount > maxPages) {
+      throw new Error(
+        `CV is ${pageCount} pages (max ${maxPages}). ` +
+        'Apply the space-saving order: drop conditional roles, then drop the least relevant project, then condense bullets. ' +
+        'No output PDF was written.',
+      );
+    }
+
+    coverage = await computeKeywordCoverage({ resumePath: resumeJsonPath, keywordsPath });
+    await copyFile(buildPdfPath, pdfOut);
   }
 
   const texStats = await stat(resumeTexPath);
   const report = {
     paperFormat: resume?.meta?.paperFormat || 'a4',
+    pageCount: skipPdf ? null : pageCount,
+    maxPages,
+    autoTrimmed: autoTrimmed && (autoTrimmed.roles.length || autoTrimmed.projects.length) ? autoTrimmed : null,
     keywordCoveragePct: coverage.coveragePct,
     keywordTotal: coverage.total,
     keywordMissing: coverage.missing?.length || 0,
@@ -764,6 +891,9 @@ async function main() {
     keywords: keywordsPath,
     report: reportPath,
     pdf: skipPdf ? null : pdfOut,
+    pageCount: skipPdf ? null : pageCount,
+    maxPages,
+    autoTrimmed: report.autoTrimmed,
     keywordCoveragePct: coverage.coveragePct,
     keywordInjected: coverage.injected?.length || 0
   };
@@ -854,6 +984,14 @@ async function main() {
   if (quiet) {
     const lines = [];
     if (typeof outputJson.pdf === 'string') lines.push(`pdf: ${outputJson.pdf}`);
+    if (pageCount != null) lines.push(`pages: ${pageCount}/${maxPages}`);
+    if (report.autoTrimmed) {
+      const trimmed = [
+        ...report.autoTrimmed.roles.map((r) => `role: ${r}`),
+        ...report.autoTrimmed.projects.map((p) => `project: ${p}`),
+      ];
+      lines.push(`auto-trimmed: ${trimmed.join('; ')}`);
+    }
     const inj = coverage.injected?.length || 0;
     const injList = inj ? `: ${coverage.injected.join(', ')}` : '';
     lines.push(`coverage: ${coverage.coveragePct}% (${coverage.total} keywords, ${inj} injected${injList})`);

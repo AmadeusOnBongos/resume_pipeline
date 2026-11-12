@@ -1,7 +1,7 @@
 
 \documentclass[10pt]{article}
 
-\usepackage[a4paper, margin=0.7in]{geometry}
+\usepackage[a4paper, margin=0.65in]{geometry}
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{hyperref}
@@ -18,8 +18,11 @@
   \setmainfont{Montserrat}%
 }
 
-\setlist[itemize]{noitemsep, topsep=2pt}
-\titleformat{\section}{\large\bfseries\color{MidnightBlue}}{}{0em}{}[\titlerule]
+\setlist[itemize]{topsep=4pt, itemsep=1.5pt, parsep=0pt, partopsep=0pt, leftmargin=1.3em}
+\titleformat{\section}{\normalsize\bfseries\color{MidnightBlue}}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{1.7ex plus 0.3ex minus 0.2ex}{0.8ex plus 0.2ex}
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}
+\setlength{\parindent}{0pt}
 
 \usepackage[table]{xcolor}
 \usepackage{tabularx}
@@ -30,11 +33,13 @@
 
 \begin{document}
 
+\fontsize{9.5pt}{11.4pt}\selectfont
+
 \begin{center}
-    {\color{MidnightBlue} \fontsize{25pt}{10pt} \textbf{Muhammad Haris Owais Ahmed}} \\[0.15cm]
+    {\color{MidnightBlue} \fontsize{22pt}{24pt} \textbf{Muhammad Haris Owais Ahmed}} \\[0.12cm]
     Saarbr\"ucken, Germany $\cdot$ +49 15212613735 $\cdot$ \href{mailto:mho.ahmed1998@gmail.com}{mho.ahmed1998@gmail.com}\\[0.05cm]
-    {\small \href{https://www.linkedin.com/in/haris-owais-40b1251a3/}{linkedin.com/in/haris-owais-40b1251a3} $\cdot$ \href{https://github.com/AmadeusOnBongos}{github.com/AmadeusOnBongos}}\\[0.5cm]
-    {\large \textbf{\MakeUppercase{[[ROLE_TITLE]]}}}
+    {\small \href{https://www.linkedin.com/in/haris-owais-40b1251a3/}{linkedin.com/in/haris-owais-40b1251a3} $\cdot$ \href{https://github.com/AmadeusOnBongos}{github.com/AmadeusOnBongos}}\\[0.2cm]
+    {\fontsize{11pt}{13pt}\selectfont \textbf{\MakeUppercase{[[ROLE_TITLE]]}}}
 \end{center}
 
 \vspace{0.2cm}
@@ -55,9 +60,7 @@
 
 Completed Master's thesis research on causal reinforcement learning.
 
-Courses: Artificial Intelligence, Attacks against ML models, High Level Computer Vision, Statistics with R, Reinforcement Learning, Neural Networks, Elements of Machine Learning.
-
-\vspace{0.2cm}
+\vspace{0.3cm}
 
 \noindent \textbf{B.Sc. Computer Science \hfill 2017 -- 2021}\\
 \textit{National University of Sciences and Technology (NUST), Islamabad, Pakistan}
@@ -74,8 +77,5 @@ Graduated with distinction equivalent to a \textbf{Final grade of 1.30} on the G
 
 %%% [SKILLS] — default content supplied by the renderer; compact layout via resume.json meta.compactSkills
 [[SKILLS]]
-
-%%% [FURTHER_QUALIFICATIONS] — default content supplied by the renderer; omit via resume.json meta.hideFurtherQualifications
-[[FURTHER_QUALIFICATIONS]]
 
 \end{document}

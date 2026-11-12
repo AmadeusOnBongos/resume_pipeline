@@ -10,6 +10,13 @@
 - Only rephrase and reorder existing truth using JD vocabulary.
 - Keep the resume single-column and ATS-friendly.
 - Avoid smart quotes, zero-width chars, and uncommon punctuation when possible.
+- The rendered CV must fit within 2 A4 pages. The engine enforces this hard limit.
+- If `sections.publications` is rendered, never list the publication's source project in `sections.projects` (absolute rule).
+
+## Content framing
+- Experience bullets: what the candidate did, what they learned, and what they contributed to the role/project.
+- Project bullets: technical details, challenges faced, and how they were overcome. A project may expand on work hinted at in experience, but must add technical depth rather than restating experience bullets.
+- Space-saving order is strict: (1) drop less relevant roles, (2) drop the least relevant project (3 -> 2), (3) only then condense bullets. Stop as soon as the CV fits 2 pages.
 
 ## Truth boundary (STRICT)
 - Every technology, domain, tool, and capability claim in generated content must trace to a specific line in `user/cv.md` (Skills section or an experience/project bullet). Rephrasing and reordering is allowed; introducing new capability is not.

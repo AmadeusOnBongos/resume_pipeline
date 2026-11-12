@@ -25,13 +25,15 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - Choosing `meta.headerTitle` therefore also chooses the summary. Never reword, merge, extend, or bold them.
    - keyword-dense (include top keywords naturally)
    - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
-7. Select 2-4 projects most relevant to the JD (at least 2).
-8. Select and reorder experience bullets by relevance to the JD:
-   - Keep 5-6 bullets for the most recent role
-   - Keep 4-5 for the second role
-   - Keep 3-4 for older roles
+7. Select 2-3 projects most relevant to the JD, ordered most relevant first. Default to 2; use 3 only when each adds a distinct signal and the CV still fits 2 pages.
+   - If `sections.publications` is rendered, never list the publication's source project in `sections.projects` (absolute rule).
+   - Otherwise, a project may expand on work hinted at in experience, but it must add technical depth rather than restating experience bullets. Drop a duplicate-looking project only if the CV exceeds 2 pages.
+8. Select roles and reorder experience bullets by relevance to the JD:
+   - Follow `preferences.role_selection` in `user/profile.yml`: always include `always_include` roles; include `conditional` roles only when the JD matches their `include_when_jd_mentions` keywords.
+   - Keep 5-6 bullets for highly relevant roles and 4 for less relevant roles.
    - Do not fabricate bullets. Rephrasing and expanding context is allowed.
    - Always preserve metrics and quantified results from the source.
+   - Do not shorten an included role's bullets to save space until all other space-saving measures have failed.
 9. Inject keywords ethically into existing bullets via rephrasing only. Never inject a technology on the `truth_constraints.do_not_claim` list in `user/profile.yml`.
 10. Mark bold phrases for skimmability: wrap short, high-signal phrases in `**...**` directly in the resume text:
      - `sections.summary.text` is the canonical text from `user/profile.yml` — copy it verbatim, never add `**bold**` markers.
@@ -39,6 +41,22 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
     - each `projects.items[i]`: at least 2 `**...**` phrases across its bullets or `techStackLine`.
     - Bold only small fragments (2-5 words) that carry the strongest signal for this role (e.g. `**Reinforcement Learning**`, `**RAG pipeline**`, `**PyTorch**`). Never wrap entire sentences or bullets. Do NOT set `meta.boldKeywords` (removed).
 11. Verify claims: every technology, domain, tool, and capability claim must trace to a specific line in `user/cv.md`. When in doubt, drop the claim.
+
+## Length budget & space-saving order (STRICT)
+- The rendered CV must fit within 2 A4 pages. The engine enforces this and fails the run if it does not.
+- Apply space-saving measures in this exact order, checking the page count after each step and stopping as soon as the CV fits 2 pages:
+  1. Drop the less relevant conditional roles (see `preferences.role_selection`).
+  2. Drop the least relevant project (3 -> 2).
+  3. Only then condense bullets in included roles/projects.
+- Never drop a core `always_include` role to save space.
+- Do not shorten an included role's bullets before steps 1 and 2 have been tried.
+
+## Experience vs projects (STRICT)
+- Experience bullets describe what the candidate did, what they learned, and what they contributed to the role/project.
+- Project bullets describe technical details, challenges faced, and how they were overcome. A project may expand on work hinted at in experience, but it must add technical depth rather than restating experience bullets.
+- Projects are ordered most relevant first.
+- If `sections.publications` is rendered, never list the publication's source project in `sections.projects` (absolute rule).
+- Otherwise, duplicate-looking projects are allowed only if they add technical depth and the CV still fits 2 pages; if the CV exceeds 2 pages, drop the least relevant project.
 
 ## Voice & tense (STRICT)
 - Resume content uses implied-first / third person: "AI/ML engineer with 3+ years experience..." — never "I am...", "I've done...".
@@ -51,7 +69,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 - When in doubt, drop the claim. A missing keyword is safer than an unverifiable one.
 
 ## Static sections (do NOT generate)
-Header (name/contact), Education, Skills, and Further Qualifications are hardcoded in the LaTeX template and are NOT part of `resume.json`.
+Header (name/contact), Education, and Skills are hardcoded in the LaTeX template and are NOT part of `resume.json`.
 Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.projects`.
 
 ## Title adaptation rules (STRICT)
@@ -63,14 +81,14 @@ Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.proj
 - If a title adaptation would overstate the role, keep the more literal title and tune the bullets instead.
 
 ## Bullet writing rules (STRICT)
-- Most recent role: keep 5-6 bullets minimum.
-- Second role: keep 4-5 bullets minimum.
-- Older roles: keep 3-4 bullets minimum.
+- Highly relevant roles: keep 5-6 bullets.
+- Less relevant roles: keep 4 bullets.
+- Never fabricate a bullet to reach a count; truth constraints win.
 - Each bullet follows Action + Context + Result structure.
 - Target bullet length: 1.5-2 printed lines (~120-200 characters).
 - When rephrasing for JD alignment, expand context to show how the work connects to what the JD asks for. Do not just swap synonyms.
 - Keep high-impact bullets (leadership, scale metrics, quantified outcomes) even if they are not a direct keyword match.
-- Never reduce a bullet to fewer words than the source CV version.
+- Do not reduce a bullet to fewer words than the source CV version until steps 1 and 2 of the space-saving order have failed.
 - If the source CV bullet contains a metric (%, count, timeframe), it must appear in the output bullet.
 
 ## Ethical keyword injection examples (rephrase only)

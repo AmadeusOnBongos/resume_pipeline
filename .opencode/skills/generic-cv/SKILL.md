@@ -26,10 +26,12 @@ Runs on Windows (desktop) and Linux Mint (laptop).
    - `meta.companyName: "Generic"`, `meta.roleTitle` = the archetype ("AI Researcher", "AI Engineer", "Software Engineer"), `meta.headerTitle` from `preferences.title_options` best matching the archetype, `meta.jdLanguage: "en"`, `meta.paperFormat: "a4"`.
    - `meta.archetype` from `user/archetypes.md`; `meta.keywords`: 15-20 honest keywords covering the archetype's stack (reuse/refresh the existing ones, dropping anything no longer true).
    - `sections.summary`, `sections.experience`, `sections.projects` grounded strictly in `user/cv.md` + `user/profile.yml` — never invent. Respect `do_not_claim` (e.g. Kubernetes, Terraform, AWS, Cloud, Microservices, Angular). Summary: copy `professional_summaries.summaries[<key mapped to this variant's headerTitle>]` verbatim from `user/profile.yml` — no bold, no rewording. Bullets ≥60 chars, ≥2 `**bold**` per job/project.
+   - Projects: 2–3 maximum, ordered most relevant first; default 2. Roles: include the core roles and only the conditional roles that fit the variant. Keep 5–6 bullets for highly relevant roles and 4 for less relevant roles.
+   - The CV must fit 2 A4 pages. The Languages / Further Qualifications section is removed from the template; do not add it.
 4. **Render each to PDF** (the template `templates/cv-template.tex` is LOCKED; static sections are hardcoded):
    - `node scripts/render-latex.mjs --resume generic/<x>.json --out build/generic-<x>.tex`
-   - `node scripts/compile-pdf.mjs build/generic-<x>.tex generic/<x>.pdf`
-   - PDFs live only in `generic/`, beside the JSONs, for on-the-go use. `compile-pdf.mjs` leaves a scratch `generic/generic-<x>.tex` next to the PDF — delete it afterwards.
+   - `node scripts/compile-pdf.mjs build/generic-<x>.tex generic/<x>.pdf --max-pages 2`
+   - PDFs live only in `generic/`, beside the JSONs, for on-the-go use. `compile-pdf.mjs` leaves a scratch `generic/generic-<x>.tex` next to the PDF — delete it afterwards. If a PDF exceeds 2 pages, trim the JSON (drop the least relevant project, then conditional roles, then bullets) and re-render.
 5. **Report briefly**: the three PDF paths and a note that the JSONs were rewritten from current truth.
 
 Do NOT run a keyword-coverage check — these are generic reference CVs, there is no job description to match against, and the skills the check would flag live in the template's hardcoded Skills section rather than in the JSON.

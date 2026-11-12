@@ -26,7 +26,7 @@ async function exists(path) {
   }
 }
 
-export async function compilePdf({ inputPath, outputPath }) {
+export async function compilePdf({ inputPath, outputPath, maxPages = null }) {
   inputPath = resolve(inputPath);
   outputPath = resolve(outputPath);
 
@@ -41,13 +41,15 @@ export async function compilePdf({ inputPath, outputPath }) {
     await writeFile(tmpTex, content, 'utf-8');
   }
 
+  let compileStdout = '';
   try {
-    await execFileAsync('xelatex', [
+    const result = await execFileAsync('xelatex', [
       '-interaction=nonstopmode',
       '-halt-on-error',
       `-output-directory=${tmpDir}`,
       tmpTex,
     ], { cwd: tmpDir, timeout: 60000 });
+    compileStdout = result.stdout || '';
   } catch (err) {
     const logFile = resolve(tmpDir, `${inputBasename}.log`);
     let logContent = '';
@@ -78,6 +80,25 @@ export async function compilePdf({ inputPath, outputPath }) {
     await writeFile(outputPath, pdfContent);
   }
 
+  // XeLaTeX reports the true page count in its stdout/log; PDF object parsing is
+  // unreliable for xdvipdfmx output. Fall back to the raw PDF scan only if needed.
+  let pageCount = 0;
+  const stdoutMatch = compileStdout.match(/Output written on[\s\S]*?\((\d+)\s*p\s*a\s*g\s*e\s*s?/);
+  if (stdoutMatch) pageCount = Number(stdoutMatch[1]);
+  if (!pageCount) {
+    try {
+      const logContent = await readFile(resolve(tmpDir, `${inputBasename}.log`), 'utf-8');
+      const match = logContent.match(/Output written on[\s\S]*?\((\d+)\s*p\s*a\s*g\s*e\s*s?/);
+      if (match) pageCount = Number(match[1]);
+    } catch {
+      /* fall through to PDF scan */
+    }
+  }
+  if (!pageCount) {
+    const pdfString = (await readFile(outputPath)).toString('latin1');
+    pageCount = (pdfString.match(/\/Type\s*\/Page[^s]/g) || []).length;
+  }
+
   const auxFiles = ['.aux', '.log', '.out', '.toc'];
   for (const ext of auxFiles) {
     const f = resolve(tmpDir, `${inputBasename}${ext}`);
@@ -87,23 +108,38 @@ export async function compilePdf({ inputPath, outputPath }) {
     await unlink(generatedPdf).catch(() => {});
   }
 
-  return { outputPath };
+  if (maxPages != null && pageCount > maxPages) {
+    throw new Error(`PDF has ${pageCount} pages, exceeding the ${maxPages}-page limit: ${outputPath}`);
+  }
+
+  return { outputPath, pageCount };
 }
 
 async function main() {
   const args = process.argv.slice(2);
   let inputPath, outputPath;
-  for (const arg of args) {
+  let maxPages = null;
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === '--max-pages') {
+      maxPages = Number(args[i + 1]);
+      i += 1;
+      continue;
+    }
+    if (arg.startsWith('--max-pages=')) {
+      maxPages = Number(arg.split('=')[1]);
+      continue;
+    }
     if (!inputPath) inputPath = arg;
     else if (!outputPath) outputPath = arg;
   }
   if (!inputPath || !outputPath) {
-    console.error('Usage: node scripts/compile-pdf.mjs <input.tex> <output.pdf>');
+    console.error('Usage: node scripts/compile-pdf.mjs <input.tex> <output.pdf> [--max-pages N]');
     process.exit(1);
   }
 
-  const result = await compilePdf({ inputPath, outputPath });
-  console.log(result.outputPath);
+  const result = await compilePdf({ inputPath, outputPath, maxPages });
+  console.log(`${result.outputPath} (${result.pageCount} page${result.pageCount === 1 ? '' : 's'})`);
 }
 
 const isCli = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));

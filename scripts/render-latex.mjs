@@ -64,7 +64,7 @@ function renderExperience(jobs) {
         bullets,
         '\\end{itemize}',
         '',
-        '\\vspace{0.25cm}',
+        '\\vspace{0.32cm}',
       ].join('\n');
     })
     .join('\n');
@@ -87,7 +87,7 @@ function renderProjects(projects) {
         bullets,
         '\\end{itemize}',
         '',
-        '\\vspace{0.2cm}',
+        '\\vspace{0.3cm}',
       ].join('\n');
     })
     .join('\n');
@@ -172,18 +172,6 @@ export async function renderLatex({
   const projects = renderProjects(resume?.sections?.projects?.items);
   const publications = renderPublications(resume?.sections?.publications);
   const skills = renderSkills(Boolean(resume?.meta?.compactSkills));
-  const furtherQualifications = resume?.meta?.hideFurtherQualifications
-    ? ''
-    : [
-        '\\section*{Further Qualifications}',
-        '',
-        '\\noindent \\textbf{Languages}',
-        '\\vspace{0.2cm}',
-        '\\begin{itemize}',
-        '    \\item English: Fluent/Native, C2 (IELTS)',
-        '    \\item German: A2',
-        '\\end{itemize}',
-      ].join('\n');
 
   const replacements = {
     ROLE_TITLE: escapeLatex(roleTitle),
@@ -192,7 +180,6 @@ export async function renderLatex({
     PROJECTS: projects,
     PUBLICATIONS: publications,
     SKILLS: skills,
-    FURTHER_QUALIFICATIONS: furtherQualifications,
   };
 
   let tex = template;

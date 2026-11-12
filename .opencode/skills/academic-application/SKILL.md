@@ -40,6 +40,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 6. **Read** `build/agent-task.md` fully — authoritative resume instruction.
 7. **Write** `build/resume.json`. For academic positions **always include `sections.publications`** (Case A). Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
 8. **Phase 2 (resume PDF).** `node scripts/run.mjs --continue --motivation --quiet`. Expect `motivation-letter: MISSING -> ...`; proceed to the next step.
+   - Phase 2 enforces a hard 2-page limit. If it reports a page overflow, apply the space-saving order (drop conditional roles, then drop the least relevant project, then condense bullets) and re-run.
 9. **Write the motivation letter** to the exact "Save it to:" path from `build/motivation-letter-task.md` (e.g. `build/motivation-letter-<company-slug>-<role-slug>.txt`), following that task + `build/lab-notes.md` + `build/motivation-meta.json`.
 10. **Validate:** `node scripts/validate-motivation-letter.mjs <path>` (add `--min-words/--max-words` only if the posting overrides). Must pass: 400–500 words, no em dash `—`, no pipeline mentions.
 11. **Phase 2 (letter PDF + archive).** Re-run `node scripts/run.mjs --continue --motivation --quiet` — renders the letter and archives.
@@ -53,12 +54,12 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 - `meta.keywords`: 15–20 honest JD keywords matching true experience; goal ≥70% coverage.
 - Never claim anything under `truth_constraints.do_not_claim`.
 - `sections.publications` model: `{ "entries": [{ "title": string, "url"?: string, "status"?: string, "bullets": [string] }] }`, rendered only when present. Render PROJECT-LIKE: bold title (hyperlinked to the official submission URL when known) + optional italic status in parentheses (verbatim from `user/cv.md` — never invent venue facts) + bullets on what the paper is about; LAST bullet notes the degree project it originated from, exactly as written in `user/cv.md`.
-- `sections.projects`: for academic positions use **exactly 2 relevant projects (max 2)**. One major piece of work is already covered as `sections.publications` and again inside the relevant work-experience role's bullets, so the projects section should carry only the 2 strongest remaining signals — each chosen to support a distinctive JD keyword (e.g. a generative/LLM project, a predictive-modeling project). Do NOT repeat projects already visible in work-experience bullets or in the publication entry; check `user/cv.md` to see which work those already cover.
+- `sections.projects`: for academic positions use **2–3 relevant projects, ordered most relevant first; default to 2**. One major piece of work is already covered as `sections.publications`, so the projects section should carry only the strongest remaining signals — each chosen to support a distinctive JD keyword (e.g. a generative/LLM project, a predictive-modeling project). If the CV exceeds 2 pages, drop the least relevant project and keep 2. Never list the publication's source project in `sections.projects` (absolute rule). Do NOT repeat projects already visible in work-experience bullets unless they add technical depth; drop them if the CV exceeds 2 pages.
 
 ## Publications vs thesis project (STRICT, all CVs)
 
 - Read the publication and degree-project facts from `user/cv.md`; never restate a venue, title, or review status from memory or from a previous run.
-- **Case A** (always for PhD/RA/researcher): include `sections.publications` — project-like entry: the manuscript as titled in `user/cv.md` (hyperlinked to its official submission URL when known) + italic status verbatim from `user/cv.md` + bullets on what the paper is about + a LAST bullet noting the degree project it came from. **Do NOT** also list that same project in `sections.projects`. With it (as a publication) and its coverage in the work-experience bullets, `sections.projects` carries **exactly 2** other projects (per the Rules above).
+- **Case A** (always for PhD/RA/researcher): include `sections.publications` — project-like entry: the manuscript as titled in `user/cv.md` (hyperlinked to its official submission URL when known) + italic status verbatim from `user/cv.md` + bullets on what the paper is about + a LAST bullet noting the degree project it came from. **Do NOT** also list that same project in `sections.projects` (absolute rule). With it (as a publication) and its coverage in the work-experience bullets, `sections.projects` carries **2–3** other projects, defaulting to 2 (per the Rules above).
 - **Case B** (only when publications are omitted): that project may appear in `sections.projects`, but its bullets MUST state its publication status exactly as written in `user/cv.md`.
 - Never list the same work twice (project AND publication) in one resume.
 
@@ -81,5 +82,5 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 - Re-running Phase 2 is idempotent within the same day (archive id embeds the date).
 - `build/job-url.txt` is written by Phase 1 when a URL is given.
 - Company/role flags drive archive + filenames; keep them short and accurate (e.g. company "<institution name>", role "<short truthful role>"). They must match the posting, not a previous application.
-- Per-run `meta` layout flags exist (schema-documented, NOT defaults): `meta.hideFurtherQualifications`, `meta.compactSkills`. Only set them when a posting's explicit length cap (e.g. "CV max 2 pages") demands it. Trimming decisions themselves are post-specific, not to be repeated blindly.
+- The CV has a hard 2-page limit enforced by Phase 2. The Languages / Further Qualifications section is removed from the template; do not try to re-add it. `meta.compactSkills` remains available but is not used by default.
 - The `cold-email` skill covers cold outreach only (it attaches an existing `generic/` CV, not this application's tailored one) and does not write follow-ups.

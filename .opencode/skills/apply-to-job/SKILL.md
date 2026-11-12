@@ -32,6 +32,7 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
 5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
 6. **Phase 2 (resume PDF).** Run: `node scripts/run.mjs --continue --cover-letter --quiet`. If it reports `cover-letter: requested but missing...`, proceed to step 7; otherwise a cover letter already exists.
+   - Phase 2 enforces a hard 2-page limit. If it reports a page overflow, apply the space-saving order (drop conditional roles, then drop the least relevant project, then condense bullets) and re-run.
 7. **Write the cover letter** to the exact path from the "Save it to:" line in `build/cover-letter-task.md` (e.g. `build/cover-letter-<company-slug>-<role-slug>.txt`), following `build/cover-letter-task.md`.
 8. **Validate** the cover letter: `node scripts/validate-cover-letter.mjs <path>` — must pass (250–400 words, no em dash `—`, no forbidden phrasing).
 9. **Phase 2 (cover letter PDF + archive).** Run the same command again: `node scripts/run.mjs --continue --cover-letter --quiet`. This renders the letter PDF and archives the application.
@@ -44,7 +45,10 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
 - Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
 - `meta.keywords`: 15–20 honest keywords from the JD that match true experience. Goal is ≥70% coverage with few/zero injected.
-- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the degree project it came from is NOT also added to `sections.projects`; if omitted and that project appears in projects, its bullets must state its publication status exactly as written in `user/cv.md`. Never list the same work twice. For academic positions use the `academic-application` skill instead.
+- **2-page hard limit.** The CV must fit 2 A4 pages. Space-saving order: drop conditional roles, then drop the least relevant project (3 → 2), then condense bullets. Stop as soon as it fits.
+- **Roles:** follow `preferences.role_selection` in `user/profile.yml`. Always include `always_include`; include `conditional` only when the JD matches. Keep 5–6 bullets for highly relevant roles and 4 for less relevant roles; never fabricate.
+- **Projects:** 2–3 maximum, ordered most relevant first; default 2. Experience bullets cover what you did/learned/contributed; project bullets cover technical details, challenges, and solutions.
+- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the degree project it came from is NOT also added to `sections.projects` (absolute rule); if omitted and that project appears in projects, its bullets must state its publication status exactly as written in `user/cv.md`. For academic positions use the `academic-application` skill instead.
 
 ## Cover Letter Rules
 

@@ -26,6 +26,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
 5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
 6. **Render (resume PDF + archive).** Run: `node scripts/run.mjs --continue --quiet`. Do NOT pass `--cover-letter`. This renders the resume PDF and archives the application with no cover letter.
+   - Phase 2 enforces a hard 2-page limit. If it reports a page overflow, apply the space-saving order (drop conditional roles, then drop the least relevant project, then condense bullets) and re-run.
 7. **Report briefly:** PDF path, keyword coverage %, injected keywords, any honest-gap flags. Do not narrate tool calls or dump JSON.
 
 ## resume.json Rules
@@ -35,7 +36,10 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
 - Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
 - `meta.keywords`: 15–20 honest JD keywords that match true experience. Goal ≥70% coverage with few/zero injected.
-- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the degree project it came from is NOT also added to projects; if omitted and that project appears, its bullets must state its publication status exactly as written in `user/cv.md`. Never list the same work twice.
+- **2-page hard limit.** The CV must fit 2 A4 pages. Space-saving order: drop conditional roles, then drop the least relevant project (3 → 2), then condense bullets. Stop as soon as it fits.
+- **Roles:** follow `preferences.role_selection` in `user/profile.yml`. Always include `always_include`; include `conditional` only when the JD matches. Keep 5–6 bullets for highly relevant roles and 4 for less relevant roles; never fabricate.
+- **Projects:** 2–3 maximum, ordered most relevant first; default 2. Experience bullets cover what you did/learned/contributed; project bullets cover technical details, challenges, and solutions.
+- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the degree project it came from is NOT also added to projects (absolute rule); if omitted and that project appears, its bullets must state its publication status exactly as written in `user/cv.md`.
 
 ## Terminal Etiquette
 
