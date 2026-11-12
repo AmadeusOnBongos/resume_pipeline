@@ -59,7 +59,6 @@
       "cp * generic/*": "allow",
       "cp * outreach/*": "allow",
       "rm -f build/*": "allow",
-      "rm -f generic/*.tex": "allow",
 
       "git *": "deny",
       "git status*": "allow",
@@ -68,16 +67,26 @@
       "git show*": "allow",
       "git ls-files*": "allow",
       "git branch": "allow",
-      "git branch --list*": "allow",
-      "git branch -a*": "allow",
-      "git branch -r*": "allow",
-      "git branch -v*": "allow",
-      "git remote -v*": "allow",
-      "git remote show*": "allow",
+      "git branch --list": "allow",
+      "git branch --show-current": "allow",
+      "git branch -a": "allow",
+      "git branch --all": "allow",
+      "git branch -r": "allow",
+      "git branch --remotes": "allow",
+      "git branch -v": "allow",
+      "git branch -vv": "allow",
+      "git branch --verbose": "allow",
+      "git remote -v": "allow",
+      "git remote --verbose": "allow",
+      "git remote show *": "allow",
       "git check-ignore*": "allow",
       "git rev-parse*": "allow",
       "git describe*": "allow",
       "git blame*": "allow",
+
+      "*git diff*--output*": "deny",
+      "*git log*--output*": "deny",
+      "*git show*--output*": "deny",
 
       "grep*": "deny",
       "* grep*": "deny",
@@ -167,7 +176,7 @@
       "archive/**": "deny"
     },
     "external_directory": {
-      "/tmp/opencode*": "allow"
+      "*": "deny"
     },
     "webfetch": "allow",
     "websearch": "allow"

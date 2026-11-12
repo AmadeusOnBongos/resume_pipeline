@@ -22,7 +22,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## Workflow
 
 1. **Get the JD.** Fetch the posting text → `build/jd.txt`. If the site is JS-rendered and the fetch is empty, ask the user to paste it.
-2. **Check state.** `node scripts/state.mjs` (terse), then `npm run clean:build` to clear the previous application's stale scratch before writing steps 3–4's new files (preview with `npm run clean:build:dry`). It removes prior research notes, letters, and pipeline artifacts; `build/jd.txt` is deleted only when an identical copy is already in `archive/`. Never delete `output/`, `generic/`, or anything under `archive/`.
+2. **Check state.** `node scripts/state.mjs` (terse), then `npm run clean:build` to clear the previous application's stale scratch before writing steps 3–4's new files (preview with `npm run clean:build:dry`). It wipes all `build/` scratch, including `build/tmp`; `build/jd.txt` is kept only when no identical copy exists in `archive/`. Never delete `output/`, `generic/`, or anything under `archive/`.
 3. **Parse posting facts** → `build/motivation-meta.json`. Copy values verbatim from the posting; use the placeholder form and omit keys the posting does not state:
    ```json
    {

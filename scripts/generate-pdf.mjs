@@ -9,7 +9,7 @@
 
 import { chromium } from 'playwright';
 import { resolve, dirname } from 'path';
-import { readFile } from 'fs/promises';
+import { readFile, mkdir } from 'fs/promises';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -80,8 +80,21 @@ async function generatePDFCliLike({ inputPath, outputPath, format }) {
   const normalized = normalizeTextForATS(html);
   html = normalized.html;
 
-  const browser = await chromium.launch({ headless: true });
+  const tempDir = resolve(projectRoot, 'build', 'tmp');
+  await mkdir(tempDir, { recursive: true });
+
+  const previousTemp = {
+    TMPDIR: process.env.TMPDIR,
+    TEMP: process.env.TEMP,
+    TMP: process.env.TMP,
+  };
+  process.env.TMPDIR = tempDir;
+  process.env.TEMP = tempDir;
+  process.env.TMP = tempDir;
+
+  let browser;
   try {
+    browser = await chromium.launch({ headless: true });
     const page = await browser.newPage();
     await page.setContent(html, {
       waitUntil: 'networkidle',
@@ -103,7 +116,11 @@ async function generatePDFCliLike({ inputPath, outputPath, format }) {
     const pageCount = (pdfString.match(/\/Type\s*\/Page[^s]/g) || []).length;
     return { outputPath, pageCount, size: pdfBuffer.length };
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
+    for (const [key, value] of Object.entries(previousTemp)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 }
 

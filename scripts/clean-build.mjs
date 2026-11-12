@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFile, readdir, stat, access, unlink } from 'fs/promises';
+import { readFile, readdir, stat, access, rm } from 'fs/promises';
 import { createHash } from 'crypto';
 import { resolve, join, dirname, sep } from 'path';
 import { fileURLToPath } from 'url';
@@ -14,30 +14,6 @@ const storePath = join(archiveDir, 'applications.json');
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run') || args.includes('-n');
 const quiet = args.includes('--quiet') || args.includes('-q');
-
-// Scratch files the pipeline fully owns. All are allowed to be deleted between jobs.
-const PHASE1_FILES = [
-  'resume.json',
-  'resume.tex',
-  'resume.html',
-  'resume.pdf',
-  'report.json',
-  'keywords.json',
-  'agent-task.md',
-  'cover-letter-task.md',
-  'motivation-letter-task.md',
-  'job-url.txt',
-];
-
-// Research notes written by skills before Phase 1. Stale ones must never leak into a new job.
-const RESEARCH_FILES = [
-  'company-notes.md',
-  'lab-notes.md',
-  'motivation-meta.json',
-  'linkedin-bio.txt',
-];
-
-const LETTER_RE = /^(cover-letter|motivation-letter).*\.(txt|html|pdf)$/;
 
 async function exists(p) {
   try {
@@ -99,17 +75,14 @@ async function archivedJdHashes() {
 }
 
 async function collect() {
-  if (!(await exists(buildDir))) return { removals: [], jdStatus: 'no-build', failed: [] };
+  if (!(await exists(buildDir))) return { removals: [], jdStatus: 'no-build' };
 
-  const names = await readdir(buildDir);
+  const entries = await readdir(buildDir, { withFileTypes: true });
   const removals = [];
 
-  for (const name of names) {
-    if (name === 'jd.txt') continue;
-    if (!PHASE1_FILES.includes(name) && !RESEARCH_FILES.includes(name) && !LETTER_RE.test(name)) continue;
-    const full = join(buildDir, name);
-    if (!(await isFile(full))) continue;
-    removals.push(name);
+  for (const entry of entries) {
+    if (entry.name === 'jd.txt' && entry.isFile()) continue;
+    removals.push(entry.name);
   }
 
   // build/jd.txt is removed only when an identical copy already lives in archive/.
@@ -128,7 +101,7 @@ async function collect() {
   }
 
   removals.sort();
-  return { removals, jdStatus, failed: [] };
+  return { removals, jdStatus };
 }
 
 async function main() {
@@ -145,9 +118,13 @@ async function main() {
 
   for (const name of removals) {
     const full = join(buildDir, name);
+    if (full === archiveDir || full.startsWith(archiveDir + sep)) {
+      failed.push({ name, message: 'refusing to remove archive path' });
+      continue;
+    }
     if (dryRun) continue;
     try {
-      await unlink(full);
+      await rm(full, { recursive: true, force: true });
     } catch (err) {
       failed.push({ name, message: err.message });
     }
@@ -160,7 +137,7 @@ async function main() {
       : jdStatus === 'kept-no-archive'
         ? ' (jd.txt kept: archive unreadable)'
         : '';
-    console.log(`clean-build: ${verb} ${removals.length} file(s)${suffix}`);
+    console.log(`clean-build: ${verb} ${removals.length} item(s)${suffix}`);
   } else {
     console.log('CLEAN BUILD (resume-pipeline)');
     if (removals.length) {

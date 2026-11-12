@@ -31,7 +31,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 4. **Render each to PDF** (the template `templates/cv-template.tex` is LOCKED; static sections are hardcoded):
    - `node scripts/render-latex.mjs --resume generic/<x>.json --out build/generic-<x>.tex`
    - `node scripts/compile-pdf.mjs build/generic-<x>.tex generic/<x>.pdf --max-pages 2`
-   - PDFs live only in `generic/`, beside the JSONs, for on-the-go use. `compile-pdf.mjs` leaves a scratch `generic/generic-<x>.tex` next to the PDF — delete it afterwards. If a PDF exceeds 2 pages, trim the JSON (drop the least relevant project, then conditional roles, then bullets) and re-render.
+   - PDFs live only in `generic/`, beside the JSONs, for on-the-go use. `compile-pdf.mjs` compiles inside `build/` and copies only the final PDF, so `generic/` receives no `.tex` scratch. If a PDF exceeds 2 pages, trim the JSON (drop the least relevant project, then conditional roles, then bullets) and re-render.
 5. **Report briefly**: the three PDF paths and a note that the JSONs were rewritten from current truth.
 
 Do NOT run a keyword-coverage check — these are generic reference CVs, there is no job description to match against, and the skills the check would flag live in the template's hardcoded Skills section rather than in the JSON.
@@ -44,5 +44,5 @@ Do NOT run a keyword-coverage check — these are generic reference CVs, there i
 ## Gotchas
 
 - Rendering does not run `run.mjs` validation — double-check each JSON against the rules in step 3 before rendering.
-- `compile-pdf.mjs` leaves a scratch `generic-<x>.tex` next to the output PDF (same behavior as the pipeline) — delete it so `generic/` holds only the three JSONs and three PDFs. `build/*` is scratch, safe to clean.
+- `compile-pdf.mjs` compiles inside `build/` and copies only the final PDF, so `generic/` holds only the three JSONs and three PDFs. `build/*` is scratch, safe to clean.
 - Don't overwrite `optimistic` facts — if `cv.md` dropped a skill/company, remove it from the generic CVs too (both JSON and PDF).

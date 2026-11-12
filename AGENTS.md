@@ -39,12 +39,21 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Never run Remove-Item / del / rd / rm / rmdir / any unlink or fs rm routine against a path containing `archive` or any Drive backup folder.
 - If `archive/` appears missing or reduced, do NOT "fix" it by deleting or recreating. Verify the Drive mount (`G:\` on Windows) is present, then report to the user first.
 
+## Scratch Files (inviolable)
+
+- All temporary and intermediate files must be written under `build/`. This includes PDF text dumps, screenshots, converted files, test outputs, and temporary LaTeX files.
+- Never write to `/tmp`, `/var/tmp`, `/private/tmp`, `%TEMP%`, `%TMP%`, or any other external temp directory.
+- When a command needs an output path, pass `build/<name>`.
+- Scripts must compile/convert inside `build/` and copy only the final artifact to `output/`, `generic/`, or `outreach/`.
+- Never inspect global or user-level OpenCode configuration or permissions. The project-level `opencode.json` and this `AGENTS.md` are authoritative. If a permission question arises, read the project config or ask the user.
+
 ## Operating Directives
 
 - At session start, run `node scripts/state.mjs` instead of exploring `build/`/`archive/` (one-shot status: current files, last application, latest PDFs).
+- Git is read-only for agents. Never commit, push, fetch, checkout, reset, stash, or otherwise mutate the repo; the user reviews and manages all changes.
 - Always pass `--quiet` to `node scripts/run.mjs` — terse results, no JSON dump.
 - NEVER read `archive/` or past applications unless the user explicitly asks — archived history is irrelevant to the current job.
-- `build/*` is scratch, safe to delete between jobs. Only `output/*.pdf` matters; `archive/` is the permanent application log.
+- `build/*` is scratch for the current job only. `npm run clean:build` wipes it; only `output/*.pdf` matters; `archive/` is the permanent application log.
 - When the user provides a job URL or posting text, load the `apply-to-job` skill and follow it.
 - For PhD / research assistant / researcher applications or when the posting is an academic position asking for a motivation letter, load the `academic-application` skill instead.
 - For outreach (cold email to professors/research groups/companies), load the `cold-email` skill — email only, sent with an existing `generic/` CV; it does not cover follow-ups on a submitted application.
@@ -59,9 +68,9 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Phase 1: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>" [--motivation]`
 - Phase 2: `node scripts/run.mjs --continue --cover-letter --quiet` (use `--motivation` for PhD motivation letters)
 - Status: `node scripts/state.mjs`
-- Clean scratch: `npm run clean:build` (preview with `npm run clean:build:dry`; `build/jd.txt` is removed only when an identical copy is already in `archive/`)
+- Clean scratch: `npm run clean:build` (preview with `npm run clean:build:dry`; wipes all `build/` scratch, including `build/tmp`, but keeps `build/jd.txt` until an identical copy is already in `archive/`)
 - Cover letter check: `node scripts/validate-cover-letter.mjs <path>`
 
 ## Structure
 
-`user/` (candidate data) · `prompts/` (AI prompts) · `schemas/` · `templates/` (locked) · `scripts/` (engine) · `build/` (scratch) · `output/` (final PDFs) · `archive/` (permanent log)
+`user/` (candidate data) · `prompts/` (AI prompts) · `schemas/` · `templates/` (locked) · `scripts/` (engine) · `build/` (all scratch) · `output/` (final PDFs) · `archive/` (permanent log)
