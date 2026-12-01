@@ -21,7 +21,7 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 
 ## Rendering
 
-- **Resume**: `resume.json` → `node scripts/render-latex.mjs --resume <path> --out <path>` → `.tex` → `node scripts/compile-pdf.mjs <in.tex> <out.pdf>` (XeLaTeX). The template `templates/cv-template.tex` is LOCKED; static parts (header/contact, Education, Skills) are hardcoded, dynamic parts (summary, experience, projects) come from `resume.json`.
+- **Resume**: `resume.json` → `node scripts/render-latex.mjs --resume <path> --out <path>` → `.tex` → `node scripts/compile-pdf.mjs <in.tex> <out.pdf>` (XeLaTeX). The template `templates/cv-template.tex` is LOCKED; static parts (header/contact, Education, Skills) are hardcoded, dynamic parts (summary — hidden by default, experience, projects) come from `resume.json`.
 - **Cover letter**: text → HTML (`render-cover-letter-html.mjs`) → PDF via Playwright (`generate-pdf.mjs`). Playwright browsers live in `%LOCALAPPDATA%\ms-playwright` on Windows and `~/.cache/ms-playwright` on Linux; if a render fails, run `npx playwright install chromium` (Linux/`install-deps` as needed).
 - **Scratch**: all intermediate files go under `build/`. Never use `/tmp` or OS temp; `compile-pdf.mjs` and `generate-pdf.mjs` handle their own `build/` scratch.
 
@@ -42,7 +42,7 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 ## resume.json Rules (also enforced by validation)
 
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml`. Never copy the job title verbatim unless generic ("Software Engineer").
-- Summary: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (the engine enforces it; see `scripts/lib/summary.mjs`). It is chosen by `meta.headerTitle` via `professional_summaries.by_header_title`, must be one of the three fixed texts, and carries no `**bold**` markers.
+- Summary: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (the engine enforces it; see `scripts/lib/summary.mjs`). It is chosen by `meta.headerTitle` via `professional_summaries.by_header_title`, must be one of the three fixed texts, and carries no `**bold**` markers. The printed summary is off by default (`meta.showSummary` false); it renders only when set to true.
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
 - Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
 - `meta.keywords`: 15–20 honest keywords from the JD that match true experience. Goal is ≥70% coverage with few/zero injected.

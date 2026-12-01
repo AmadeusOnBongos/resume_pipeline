@@ -49,7 +49,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## resume.json Rules (enforced by validation + schema)
 
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml` (PhD positions are typically not read by automated screeners; use the closest existing option, e.g. "Reinforcement Learning Engineer", do not invent a PhD-specific title).
-- Summary ≤650 chars: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml`, selected by `meta.headerTitle` via `by_header_title`. No bold markers, no rewording.
+- Summary ≤650 chars: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml`, selected by `meta.headerTitle` via `by_header_title`. No bold markers, no rewording. The printed summary is off by default (`meta.showSummary` false); it renders only when set to true.
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project.
 - `meta.keywords`: 15–20 honest JD keywords matching true experience; goal ≥70% coverage.
 - Never claim anything under `truth_constraints.do_not_claim`.

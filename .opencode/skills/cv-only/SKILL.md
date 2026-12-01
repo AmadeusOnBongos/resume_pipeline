@@ -32,7 +32,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 ## resume.json Rules
 
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml`. Never copy the job title verbatim unless generic ("Software Engineer").
-- Summary: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (the engine enforces it; see `scripts/lib/summary.mjs`). It is chosen by `meta.headerTitle` via `professional_summaries.by_header_title`, must be one of the three fixed texts, and carries no `**bold**` markers.
+- Summary: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (the engine enforces it; see `scripts/lib/summary.mjs`). It is chosen by `meta.headerTitle` via `professional_summaries.by_header_title`, must be one of the three fixed texts, and carries no `**bold**` markers. The printed summary is off by default (`meta.showSummary` false); it renders only when set to true.
 - Bullets ≥60 chars; ≥2 `**bold**` phrases per job and per project (bullets or tech stack line).
 - Never claim anything under `truth_constraints.do_not_claim`. If a JD keyword is unclaimable, leave it missing from coverage — never inject dishonest keywords.
 - `meta.keywords`: 15–20 honest JD keywords that match true experience. Goal ≥70% coverage with few/zero injected.

@@ -24,7 +24,7 @@ function norm(s) {
 
 function collectText(resume) {
   const parts = [];
-  parts.push(resume?.sections?.summary?.text || '');
+  if (resume?.meta?.showSummary === true) parts.push(resume?.sections?.summary?.text || '');
   for (const job of resume?.sections?.experience?.jobs || []) {
     parts.push(job.company, job.role, job.location, job.start, job.end);
     for (const b of job.bullets || []) parts.push(b);

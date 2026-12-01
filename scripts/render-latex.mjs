@@ -15,6 +15,18 @@ function getArg(args, name) {
   return args[idx + 1] ?? null;
 }
 
+function renderSummary(resume, profile) {
+  if (resume?.meta?.showSummary !== true) return '';
+  const canonical = getCanonicalSummary(profile, resume?.meta?.headerTitle || resume?.meta?.roleTitle);
+  const text = canonical.text || resume?.sections?.summary?.text || '';
+  if (!text) return '';
+  return [
+    '\\section*{Professional Summary}',
+    '',
+    renderInlineStrongLatex(text),
+  ].join('\n');
+}
+
 function must(value, message) {
   if (value == null || value === '') throw new Error(message);
   return value;
@@ -161,11 +173,11 @@ export async function renderLatex({
   const resume = JSON.parse(resumeRaw.replace(/^\uFEFF/, ''));
   const template = await readFile(templatePath, 'utf-8');
 
-  // The summary is engine-owned: render the canonical text for this headerTitle so a stale
-  // or hand-edited build/resume.json can never reach the PDF.
+  // The summary is engine-owned and opt-in: render the canonical text for this headerTitle
+  // only when meta.showSummary is true, so a stale or hand-edited build/resume.json can never
+  // reach the PDF and the section stays off by default.
   const summaryProfile = await loadProfile(profilePath);
-  const canonical = getCanonicalSummary(summaryProfile, resume?.meta?.headerTitle || resume?.meta?.roleTitle);
-  const summaryText = canonical.text || resume?.sections?.summary?.text || '';
+  const summary = renderSummary(resume, summaryProfile);
 
   const roleTitle = must(resume?.meta?.headerTitle || resume?.meta?.roleTitle, 'Missing resume.meta.roleTitle');
   const experience = renderExperience(resume?.sections?.experience?.jobs);
@@ -175,7 +187,7 @@ export async function renderLatex({
 
   const replacements = {
     ROLE_TITLE: escapeLatex(roleTitle),
-    SUMMARY_TEXT: renderInlineStrongLatex(summaryText),
+    SUMMARY: summary,
     EXPERIENCE: experience,
     PROJECTS: projects,
     PUBLICATIONS: publications,

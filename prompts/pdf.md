@@ -18,7 +18,8 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - Set `meta.archetype` to a short label for the detected role type.
    - Internship / working-student JDs: the student framing rule (first entry in `framing_rules`) takes precedence over domain rules; set `meta.archetype` accordingly (e.g. "AI Working Student / Intern").
    - Choose `meta.headerTitle` from `preferences.title_options` in `user/profile.yml`: pick the title that best fits the detected role type. Do NOT copy the applied-for job title verbatim unless it is generic (e.g. "Software Engineer", "Full-Stack Engineer"); a non-generic title like "Founding Research Scientist - World Models & Self-Play" must be replaced with a fitting title from the list (e.g. "Reinforcement Learning Engineer").
-6. Rewrite Professional Summary:
+6. Professional Summary (not printed by default):
+   - The summary section is OFF by default (`meta.showSummary` defaults to false) and only renders when `meta.showSummary: true`. Leave it off unless the user explicitly asks for a summary.
    - The summary text is set by the pipeline from `professional_summaries` in `user/profile.yml` (see step 6a). Do not author it yourself.
 6a. Canonical summary (STRICT, engine-enforced):
    - `user/profile.yml` → `professional_summaries.summaries` holds three fixed, approved summaries (software / ai_ml / researcher) and `professional_summaries.by_header_title` maps each allowed `meta.headerTitle` to one of them; the engine replaces `sections.summary.text` after you write the JSON. To avoid a mismatched draft, copy the mapped summary into `sections.summary.text` yourself, verbatim, with no `**bold**` markers.
@@ -70,7 +71,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 
 ## Static sections (do NOT generate)
 Header (name/contact), Education, and Skills are hardcoded in the LaTeX template and are NOT part of `resume.json`.
-Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.projects`.
+Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. The summary is stored but not rendered unless `meta.showSummary: true`.
 
 ## Title adaptation rules (STRICT)
 - The resume header title is `meta.headerTitle`, chosen from `preferences.title_options` in `user/profile.yml`. It must be one of the titles in that list.
