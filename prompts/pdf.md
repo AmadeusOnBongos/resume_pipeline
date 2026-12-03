@@ -27,7 +27,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - keyword-dense (include top keywords naturally)
    - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
 7. Select 2-3 projects most relevant to the JD, ordered most relevant first. Default to 2; use 3 only when each adds a distinct signal and the CV still fits 2 pages.
-   - If `sections.publications` is rendered, never list the publication's source project in `sections.projects` (absolute rule).
+   - If `sections.publications` is rendered (`meta.showPublications` true), never list the publication's source project in `sections.projects` (absolute rule).
    - Otherwise, a project may expand on work hinted at in experience, but it must add technical depth rather than restating experience bullets. Drop a duplicate-looking project only if the CV exceeds 2 pages.
 8. Select roles and reorder experience bullets by relevance to the JD:
    - Follow `preferences.role_selection` in `user/profile.yml`: always include `always_include` roles; include `conditional` roles only when the JD matches their `include_when_jd_mentions` keywords.
@@ -56,7 +56,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 - Experience bullets describe what the candidate did, what they learned, and what they contributed to the role/project.
 - Project bullets describe technical details, challenges faced, and how they were overcome. A project may expand on work hinted at in experience, but it must add technical depth rather than restating experience bullets.
 - Projects are ordered most relevant first.
-- If `sections.publications` is rendered, never list the publication's source project in `sections.projects` (absolute rule).
+- If `sections.publications` is rendered (`meta.showPublications` true), never list the publication's source project in `sections.projects` (absolute rule).
 - Otherwise, duplicate-looking projects are allowed only if they add technical depth and the CV still fits 2 pages; if the CV exceeds 2 pages, drop the least relevant project.
 
 ## Voice & tense (STRICT)
@@ -71,7 +71,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 
 ## Static sections (do NOT generate)
 Header (name/contact), Education, and Skills are hardcoded in the LaTeX template and are NOT part of `resume.json`.
-Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. The summary is stored but not rendered unless `meta.showSummary: true`.
+Only generate: `meta`, `sections.summary`, `sections.experience`, `sections.projects` (and `sections.publications` only when `meta.showPublications` is true). The summary is stored but not rendered unless `meta.showSummary: true`; publications are off by default and render only when `meta.showPublications: true`.
 
 ## Title adaptation rules (STRICT)
 - The resume header title is `meta.headerTitle`, chosen from `preferences.title_options` in `user/profile.yml`. It must be one of the titles in that list.

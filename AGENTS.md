@@ -14,6 +14,7 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Never mention this specific resume/cover-letter pipeline or imply that an AI wrote the application (no "generated this application", no reference to this workflow). General familiarity with AI coding agents/tools (Claude, OpenCode, GitHub Copilot, etc.) is allowed as a genuine candidate skill when evidenced in `user/cv.md`, but never tie those tools to producing this application — see `prompts/shared.md`.
 - `meta.headerTitle` MUST be one of `preferences.title_options` in `user/profile.yml` — never copy the applied-for job title verbatim unless generic (e.g. "Software Engineer").
 - Resume summary is engine-owned: copy `sections.summary.text` verbatim from `professional_summaries` in `user/profile.yml` (three fixed texts; `by_header_title` picks one from `meta.headerTitle`, default `ai_ml_engineer`). Never author, reword, or bold it; `run.mjs` overwrites the field before validation/render. Each must stay ≤650 chars (~6 printed lines). The printed summary is off by default (`meta.showSummary` defaults to false); set `meta.showSummary: true` to render it.
+- Publication section is off by default (`meta.showPublications` defaults to false); render only on explicit candidate opt-in. Publication facts must stay verbatim from `user/cv.md`.
 - Bold key phrases with `**...**` in `resume.json` text (each job ≥2 bullets, each project ≥2). The summary is exempt: canonical text carries no bold markers.
 - `templates/cv-template.tex` is LOCKED — edit only when the candidate's static data changes (new email, new degree).
 - LOCKED means "no drift during normal runs", not immutable: edits are allowed during active pipeline work with the user's explicit approval, after clearly stating what will change and why.
@@ -29,7 +30,8 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - **Experience framing:** what the candidate did, what they learned, and what they contributed to the role/project.
 - **Project framing:** technical details, challenges faced, and how they were overcome. A project may expand on work hinted at in experience, but must add technical depth rather than restating experience bullets.
 - **Projects:** 2–3 maximum, ordered most relevant first; default 2. If the CV exceeds 2 pages, drop the least relevant project and keep 2.
-- **Publication dedup (absolute):** if `sections.publications` is rendered, never list the publication's source project in `sections.projects`.
+- **Publications:** the section is off by default (`meta.showPublications` defaults to false). Keep publication data in `user/cv.md` but omit `sections.publications`; enable `meta.showPublications: true` only when the candidate explicitly opts in (e.g. after resubmission). Never enable it merely because a JD asks for publications.
+- **Publication dedup (absolute):** if `sections.publications` is rendered (`meta.showPublications` true), never list the publication's source project in `sections.projects`.
 - **Other duplicates (conditional):** duplicate-looking projects are allowed only if they add technical depth and the CV fits 2 pages; drop them only when needed to meet the 2-page limit.
 - **Static sections:** Education keeps everything except the Masters `Courses:` line. The Languages / Further Qualifications section is removed entirely. Skills are not trimmed by default.
 

@@ -30,8 +30,16 @@ const PIPELINE_PATTERNS = [
 
 export async function validateMotivationLetter({ path, minWords = 400, maxWords = 500 } = {}) {
   const raw = await readFile(path, 'utf-8');
+  const body = String(raw || '').replace(/^\uFEFF/, '');
   const words = countWords(raw);
   const errors = [];
+  const firstLine = (body.split(/\r?\n/).find((l) => l.trim()) || '').trim();
+  if (!/^Dear\b/i.test(firstLine)) {
+    errors.push("must start with the greeting (e.g. 'Dear Dr. ...'); sender/recipient/date/subject are injected by the template and must not appear in the body");
+  }
+  if (/^\s*(subject|betreff)\s*:/im.test(body)) {
+    errors.push('contains a Subject/Betreff line; the subject is injected by the template and must not be in the body');
+  }
   if (words < minWords) errors.push(`too short: ${words} words (min ${minWords})`);
   if (words > maxWords) errors.push(`too long: ${words} words (max ${maxWords})`);
   if (raw.includes('—')) errors.push('contains em dash (—), which is disallowed');

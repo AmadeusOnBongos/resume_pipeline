@@ -11,7 +11,7 @@
 - Keep the resume single-column and ATS-friendly.
 - Avoid smart quotes, zero-width chars, and uncommon punctuation when possible.
 - The rendered CV must fit within 2 A4 pages. The engine enforces this hard limit.
-- If `sections.publications` is rendered, never list the publication's source project in `sections.projects` (absolute rule).
+- If `sections.publications` is rendered (`meta.showPublications` true), never list the publication's source project in `sections.projects` (absolute rule).
 
 ## Content framing
 - Experience bullets: what the candidate did, what they learned, and what they contributed to the role/project.

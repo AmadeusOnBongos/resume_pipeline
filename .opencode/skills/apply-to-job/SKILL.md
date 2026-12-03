@@ -49,7 +49,7 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 - **2-page hard limit.** The CV must fit 2 A4 pages. Space-saving order: drop conditional roles, then drop the least relevant project (3 → 2), then condense bullets. Stop as soon as it fits.
 - **Roles:** follow `preferences.role_selection` in `user/profile.yml`. Always include `always_include`; include `conditional` only when the JD matches. Keep 5–6 bullets for highly relevant roles and 4 for less relevant roles; never fabricate.
 - **Projects:** 2–3 maximum, ordered most relevant first; default 2. Experience bullets cover what you did/learned/contributed; project bullets cover technical details, challenges, and solutions.
-- Publications vs thesis project: `sections.publications` (optional) renders only when included. If included, the degree project it came from is NOT also added to `sections.projects` (absolute rule); if omitted and that project appears in projects, its bullets must state its publication status exactly as written in `user/cv.md`. For academic positions use the `academic-application` skill instead.
+- Publications vs thesis project: the publications section is off by default (`meta.showPublications` false). Omit `sections.publications` unless the user explicitly asks to show it; never enable the flag just because the JD asks for publications. If shown, the degree project it came from is NOT also added to `sections.projects` (absolute rule); if omitted and that project appears in projects, its bullets must state its status exactly as written in `user/cv.md` (e.g. "manuscript being prepared for publication"). For academic positions use the `academic-application` skill instead.
 
 ## Cover Letter Rules
 

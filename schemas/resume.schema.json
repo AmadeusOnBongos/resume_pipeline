@@ -19,6 +19,7 @@
         "paperFormat": { "type": "string", "enum": ["a4", "letter"] },
         "compactSkills": { "type": "boolean", "default": false },
         "showSummary": { "type": "boolean", "default": false },
+        "showPublications": { "type": "boolean", "default": false },
         "keywords": {
           "type": "array",
           "minItems": 15,

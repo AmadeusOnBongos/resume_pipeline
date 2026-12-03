@@ -33,9 +33,11 @@ function collectText(resume) {
     parts.push(p.name || p.title, p.techStackLine);
     for (const b of p.descriptionBullets || p.bullets || []) parts.push(b);
   }
-  for (const e of resume?.sections?.publications?.entries || []) {
-    parts.push(e.title, e.status);
-    for (const b of e.bullets || []) parts.push(b);
+  if (resume?.meta?.showPublications === true) {
+    for (const e of resume?.sections?.publications?.entries || []) {
+      parts.push(e.title, e.status);
+      for (const b of e.bullets || []) parts.push(b);
+    }
   }
   for (const e of resume?.sections?.education?.items || []) parts.push(e.title, e.org, e.year, e.desc);
   for (const c of resume?.sections?.certifications?.items || []) parts.push(c.title, c.org, c.year);

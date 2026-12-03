@@ -182,7 +182,9 @@ export async function renderLatex({
   const roleTitle = must(resume?.meta?.headerTitle || resume?.meta?.roleTitle, 'Missing resume.meta.roleTitle');
   const experience = renderExperience(resume?.sections?.experience?.jobs);
   const projects = renderProjects(resume?.sections?.projects?.items);
-  const publications = renderPublications(resume?.sections?.publications);
+  const publications = resume?.meta?.showPublications === true
+    ? renderPublications(resume?.sections?.publications)
+    : '';
   const skills = renderSkills(Boolean(resume?.meta?.compactSkills));
 
   const replacements = {
