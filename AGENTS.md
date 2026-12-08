@@ -27,6 +27,7 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
   2. Drop the least relevant project (3 → 2).
   3. Only then condense bullets in included roles/projects.
 - **Roles:** follow `preferences.role_selection` in `user/profile.yml`. Always include `always_include` roles; include `conditional` roles only when the JD matches their `include_when_jd_mentions` keywords. If a role is included, keep it complete: 5–6 bullets for highly relevant roles, 4 for less relevant roles. Never fabricate a bullet to hit a count.
+- There is no three-role cap. Assess all source roles and relevant projects before drafting; start with substantive relevant content and trim only after rendering shows an overflow. Review the actual PDF for significant omissions and available space; a useful third project is allowed when it fits and adds distinct technical depth.
 - **Experience framing:** what the candidate did, what they learned, and what they contributed to the role/project.
 - **Project framing:** technical details, challenges faced, and how they were overcome. A project may expand on work hinted at in experience, but must add technical depth rather than restating experience bullets.
 - **Projects:** 2–3 maximum, ordered most relevant first; default 2. If the CV exceeds 2 pages, drop the least relevant project and keep 2.
@@ -37,7 +38,9 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 
 ## Archive Safety (inviolable)
 
-- `archive/` is the permanent application log. It is APPEND-ONLY. Never delete, move, rename, or rewrite any file or folder under it — including `applications.json` — even "as cleanup" or "to fix a mistake".
+- `archive/` is the permanent application log. The approved pipeline keeps the latest generated version per company + role + date: a successful Phase 2 command may replace that same record's artifacts and update `applications.json`. Later dates produce separate records. This is the intended behavior; older generated drafts need not be retained.
+- Archive writes happen at successful command/stage completion, not inside compilation/page-fitting loops: a completed CV may be archived before the letter is written, then the completed letter stage updates the same record (and recopies the CV). A missing requested letter is not a completed application, even if its CV stage was archived. Archive contents track generated documents, not proof of submission.
+- Only use the existing pipeline for these archive updates. Never manually delete, move, rename, or rewrite archived files or the index, including for cleanup or repairs. Preserve unrelated records; do not redesign archive versioning during a normal application run.
 - Never run Remove-Item / del / rd / rm / rmdir / any unlink or fs rm routine against a path containing `archive` or any Drive backup folder.
 - If `archive/` appears missing or reduced, do NOT "fix" it by deleting or recreating. Verify the Drive mount (`G:\` on Windows) is present, then report to the user first.
 
@@ -55,7 +58,8 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 - Git is read-only for agents. Never commit, push, fetch, checkout, reset, stash, or otherwise mutate the repo; the user reviews and manages all changes.
 - Always pass `--quiet` to `node scripts/run.mjs` — terse results, no JSON dump.
 - NEVER read `archive/` or past applications unless the user explicitly asks — archived history is irrelevant to the current job.
-- `build/*` is scratch for the current job only. `npm run clean:build` wipes it; only `output/*.pdf` matters; `archive/` is the permanent application log.
+- `build/*` is scratch for the current job only. `npm run clean:build` wipes it; final PDFs and batch logs live under `output/`; `archive/` is the permanent application log.
+- For an ordered list of job links or a request to process `job-links.txt` as a batch, load `batch-applications`. Prepare letters by default, continue past bounded per-item failures, and use `node scripts/batch-applications.mjs` for bundling/logging without shell copy commands.
 - When the user provides a job URL or posting text, load the `apply-to-job` skill and follow it.
 - For PhD / research assistant / researcher applications or when the posting is an academic position asking for a motivation letter, load the `academic-application` skill instead.
 - For outreach (cold email to professors/research groups/companies), load the `cold-email` skill — email only, sent with an existing `generic/` CV; it does not cover follow-ups on a submitted application.
@@ -67,8 +71,10 @@ Email mho.ahmed1998@gmail.com · +49 15212613735 · GitHub AmadeusOnBongos. Full
 
 ## Common Commands
 
-- Phase 1: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>" [--motivation]`
+- Phase 1: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>" --quiet [--motivation]`
 - Phase 2: `node scripts/run.mjs --continue --cover-letter --quiet` (use `--motivation` for PhD motivation letters)
+- Explicit CV-only Phase 2: `node scripts/run.mjs --continue --skip-cover-letter --quiet`
+- Batch helper: `node scripts/batch-applications.mjs preflight`, then `init --input "job-links.txt"`; use `record --run "<dated-folder>" --result "build/batch-item-result.json"` and `finish --run "<dated-folder>"` per the batch skill.
 - Status: `node scripts/state.mjs`
 - Clean scratch: `npm run clean:build` (preview with `npm run clean:build:dry`; wipes all `build/` scratch, including `build/tmp`, but keeps `build/jd.txt` until an identical copy is already in `archive/`)
 - Cover letter check: `node scripts/validate-cover-letter.mjs <path>`

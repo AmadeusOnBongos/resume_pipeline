@@ -1,13 +1,15 @@
 ---
 name: cv-only
-description: Generate a tailored resume (CV) for a job WITHOUT a cover letter. Use when the user shares a job URL or posting text and wants only the CV, says a cover letter is not needed, or the application doesn't require one. Produces resume.json, LaTeX/PDF rendering, keyword coverage report, and archive (no cover letter). Load ONLY for resume-only job tasks.
+description: Generate a tailored resume (CV) without a letter when the user explicitly requests CV-only or the posting expressly forbids letters. Produces resume.json, PDF, keyword report, and archive. Use ONLY for resume-only job tasks; an optional or unmentioned letter does not trigger this skill.
 ---
 
 # CV-Only Workflow
 
-Generate a tailored resume for a single job and archive it, skipping the cover letter entirely. Same pipeline as `apply-to-job` minus the letter steps — Phase 2 run without `--cover-letter` never requests one (non-TTY runs skip it).
+Generate a tailored resume for a single job and archive it, skipping the cover letter entirely. Same pipeline as `apply-to-job` minus the letter steps; pass `--skip-cover-letter` explicitly so even a TTY invocation never asks an interactive question.
 
 If the job also needs a cover letter, load the `apply-to-job` skill instead.
+
+When invoked by `batch-applications`, follow its unattended recovery/continuation rules instead of asking the user for pasted text or clarification.
 
 ## Environment
 
@@ -22,12 +24,16 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 
 1. **Get the JD.** Fetch the posting text and save to `build/jd.txt`. Prefer fetching over asking the user to paste. If the site is JS-rendered (e.g. Workday) and the fetch comes back empty, ask the user to paste the JD text.
 2. **Check state.** Run `node scripts/state.mjs` first (terse), then `npm run clean:build` to clear the previous job's stale scratch (preview with `npm run clean:build:dry`). It wipes all `build/` scratch, including `build/tmp`; `build/jd.txt` is kept only when no identical copy exists in `archive/`. Never delete `output/`, `generic/`, or anything under `archive/`.
-3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (ignore the letter task) and clears its own stale scratch.
+3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>" --quiet`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (ignore the letter task) and clears its own stale scratch.
 4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
 5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
-6. **Render (resume PDF + archive).** Run: `node scripts/run.mjs --continue --quiet`. Do NOT pass `--cover-letter`. This renders the resume PDF and archives the application with no cover letter.
+6. **Render (resume PDF + archive).** Run: `node scripts/run.mjs --continue --skip-cover-letter --quiet`. Do NOT pass `--cover-letter`. This renders the resume PDF and archives the application with no cover letter.
    - Phase 2 enforces a hard 2-page limit. If it reports a page overflow, apply the space-saving order (drop conditional roles, then drop the least relevant project, then condense bullets) and re-run.
 7. **Report briefly:** PDF path, keyword coverage %, injected keywords, any honest-gap flags. Do not narrate tool calls or dump JSON.
+
+## Content-completeness checkpoint
+
+Before drafting, assess every source role and relevant project in `build/selection-notes.md`, explaining significant omissions. There is no three-role limit: include the profile's core roles and matching conditional roles in the substantive draft. Consider a useful third project when it adds distinct evidence. After the first successful CV render, inspect the PDF, especially page 2; if valuable omitted evidence can fit, add the strongest omission and render once more. Preserve the two-page limit and required space-saving order; never pad bullets or change the locked template. Keep the actual JD keyword list stable during the item.
 
 ## resume.json Rules
 

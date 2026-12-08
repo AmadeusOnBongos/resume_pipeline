@@ -7,7 +7,9 @@ description: Generate a tailored resume + cover letter application for a job pos
 
 Generate a tailored resume + cover letter for a single job and archive it. The pipeline scripts live in `scripts/`, candidate truth in `user/cv.md` + `user/profile.yml`, prompts and rules in `prompts/`, schema in `schemas/resume.schema.json`.
 
-If the job does not require a cover letter (or the user only wants a CV), load the `cv-only` skill instead.
+Prepare the cover letter even when it is optional or unmentioned. Load `cv-only` only when the user explicitly requests CV-only or the posting expressly forbids letters. If the portal only accepts a CV, prepare the optional letter and note that it may not be uploadable.
+
+When invoked by `batch-applications`, its unattended recovery/continuation rules override instructions below to ask for pasted text or install dependencies. Never pause a batch for those actions.
 
 ## Environment
 
@@ -29,7 +31,7 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 
 1. **Get the JD.** Fetch the posting text and save to `build/jd.txt`. Prefer fetching over asking the user to paste. If the site is JS-rendered (e.g. Workday) and the fetch comes back empty, ask the user to paste the JD text.
 2. **Check state.** Run `node scripts/state.mjs` first (terse), then `npm run clean:build` to clear the previous job's stale scratch (preview with `npm run clean:build:dry`). It wipes all `build/` scratch, including `build/tmp`; `build/jd.txt` is kept only when no identical copy exists in `archive/`. Never delete `output/`, `generic/`, or anything under `archive/`.
-3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>"`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (and clears its own stale scratch).
+3. **Phase 1.** Run: `node scripts/run.mjs --company "Company" --role "Role" --url "<URL>" --quiet`. This writes `build/agent-task.md` + `build/cover-letter-task.md` (and clears its own stale scratch).
 4. **Read** `build/agent-task.md` — it is the authoritative per-job resume instruction (keywords, summary rules, framing). Read it fully.
 5. **Write** `build/resume.json` following `build/agent-task.md`. Generate only: `meta`, `sections.summary`, `sections.experience`, `sections.projects`. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
 6. **Phase 2 (resume PDF).** Run: `node scripts/run.mjs --continue --cover-letter --quiet`. If it reports `cover-letter: requested but missing...`, proceed to step 7; otherwise a cover letter already exists.
@@ -38,6 +40,10 @@ Runs on Windows (desktop) and Linux Mint (laptop). TeX/PDF rendering must work o
 8. **Validate** the cover letter: `node scripts/validate-cover-letter.mjs <path>` — must pass (250–400 words, no em dash `—`, no forbidden phrasing).
 9. **Phase 2 (cover letter PDF + archive).** Run the same command again: `node scripts/run.mjs --continue --cover-letter --quiet`. This renders the letter PDF and archives the application.
 10. **Report briefly:** PDF paths, keyword coverage %, injected keywords, any honest-gap flags. Do not narrate tool calls or dump JSON.
+
+## Content-completeness checkpoint
+
+Before drafting, assess every source role and relevant project in `build/selection-notes.md`, with rationale for significant omissions. Follow the profile's core/conditional policy; there is no three-role limit. Start with all matching roles and 2-3 useful projects, not a pre-trimmed guess. After the first successful CV render, inspect the PDF and compare page-2 space with the notes. If valuable omitted evidence can fit, add the strongest omission and render once more. Keep the two-page limit, required space-saving order, and locked template. Never fabricate bullets to meet a count. Keep the original JD keyword list stable rather than inflating coverage by replacing terms.
 
 ## resume.json Rules (also enforced by validation)
 

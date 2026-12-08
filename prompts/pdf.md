@@ -8,7 +8,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
 
 ## Pipeline steps to follow
 1. Read `user/cv.md` as truth base.
-2. Extract 15-20 JD keywords/phrases (hard requirement) -> `meta.keywords`.
+2. Extract 15-20 honest JD keywords/phrases (hard requirement) -> `meta.keywords`. Choose them from the actual posting before drafting and keep the list stable; do not substitute unrelated phrases to inflate coverage. The checker measures selected-keyword coverage in dynamic content, not overall qualification; static template skills are excluded.
 3. Detect JD language -> `meta.jdLanguage` (`en` default if unclear).
 4. Choose paper format -> `meta.paperFormat`:
    - US/Canada roles -> `letter`
@@ -27,10 +27,12 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - keyword-dense (include top keywords naturally)
    - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
 7. Select 2-3 projects most relevant to the JD, ordered most relevant first. Default to 2; use 3 only when each adds a distinct signal and the CV still fits 2 pages.
+    - Assess all relevant projects before selecting. A useful third project should be included when there is room; do not discard the thesis merely because its role is in experience if the project adds technical depth. Preserve its exact manuscript status from the truth source.
    - Include the candidate's Agentic Resume & Cover Letter Pipeline when the JD values AI-assisted development, agentic workflows, developer tooling, automation, prompt engineering, or document generation; otherwise prefer domain-specific projects.
    - If `sections.publications` is rendered (`meta.showPublications` true), never list the publication's source project in `sections.projects` (absolute rule).
    - Otherwise, a project may expand on work hinted at in experience, but it must add technical depth rather than restating experience bullets. Drop a duplicate-looking project only if the CV exceeds 2 pages.
 8. Select roles and reorder experience bullets by relevance to the JD:
+    - Assess every source role; there is no three-role limit. Draft all core and matching conditional roles before page fitting, rather than assuming they will not fit.
    - Follow `preferences.role_selection` in `user/profile.yml`: always include `always_include` roles; include `conditional` roles only when the JD matches their `include_when_jd_mentions` keywords.
    - Keep 5-6 bullets for highly relevant roles and 4 for less relevant roles.
    - Do not fabricate bullets. Rephrasing and expanding context is allowed.
@@ -52,6 +54,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
   3. Only then condense bullets in included roles/projects.
 - Never drop a core `always_include` role to save space.
 - Do not shorten an included role's bullets before steps 1 and 2 have been tried.
+- Completion requires a PDF review as well as a page-count check. The orchestrating workflow should compare actual page-2 space and omissions against its selection notes. If valuable excluded evidence can fit, add the strongest omitted role or third project and render once more; document meaningful remaining omissions. Never change the locked template or fill whitespace with irrelevant material.
 
 ## Experience vs projects (STRICT)
 - Experience bullets describe what the candidate did, what they learned, and what they contributed to the role/project.

@@ -9,6 +9,8 @@ Generate a tailored CV + motivation letter for a single academic position and ar
 
 Skips `apply-to-job` when the posting is academic (PhD, working student in research group, RA, researcher) or explicitly asks for a motivation letter.
 
+When invoked by `batch-applications`, its unattended recovery/continuation rules override instructions below to ask for pasted text or clarification. Do not stop a batch for user intervention. An explicit user CV-only instruction or a posting that expressly forbids letters takes the `cv-only` route instead.
+
 ## Environment
 
 Runs on Windows (desktop) and Linux Mint (laptop).
@@ -36,7 +38,7 @@ Runs on Windows (desktop) and Linux Mint (laptop).
    Capture from the JD: reference number (Kennziffer) — mandatory in subject when given, the named contact/address, which profile/track to apply under, the posting's stated length (override minWords/maxWords), required materials, referee count, language, deadline.
    The `recipient` and `subject` values are injected by the letter template; do not write them into the letter body.
 4. **Research the group** → `build/lab-notes.md`: the PI/lab, what they study, 1–2 concrete recent works/frameworks/tools (from the JD itself, the lab website, and/or paper pages). Only claims you can cite are allowed in the letter.
-5. **Phase 1.** `node scripts/run.mjs --company "<institution or company name>" --role "<short truthful role>" --url "<URL>" --motivation`
+5. **Phase 1.** `node scripts/run.mjs --company "<institution or company name>" --role "<short truthful role>" --url "<URL>" --motivation --quiet`
    → writes `build/agent-task.md` + `build/motivation-letter-task.md` (letter task includes lab-notes + motivation-meta when present).
 6. **Read** `build/agent-task.md` fully — authoritative resume instruction.
 7. **Write** `build/resume.json`. Publications are OFF by default: omit `sections.publications` and leave `meta.showPublications` false unless the user explicitly asks to show publications. Ground everything in `user/cv.md` + `user/profile.yml` — never invent facts.
@@ -46,6 +48,10 @@ Runs on Windows (desktop) and Linux Mint (laptop).
 10. **Validate:** `node scripts/validate-motivation-letter.mjs <path>` (add `--min-words/--max-words` only if the posting overrides). Must pass: 400–500 words, no em dash `—`, no self-reference to an AI-generated application (the candidate's pipeline project itself may be mentioned).
 11. **Phase 2 (letter PDF + archive).** Re-run `node scripts/run.mjs --continue --motivation --quiet` — renders the letter and archives.
 12. **Report briefly:** PDF paths, keyword coverage %, injected keywords, honest-gap flags, and a **user-side materials checklist drawn only from what the posting actually asks for** (e.g. transcripts, degree certificates and certified translations, referee contacts, a single combined PDF, English proficiency proof) plus the posting's own deadline and reference number with the submission route. If the posting names no materials, say so and list only what the portal requires; do not assert referees, transcripts, or language proof the posting does not request. Never generate these — they are user steps.
+
+## Content-completeness checkpoint
+
+Before drafting, assess every source role and relevant project in `build/selection-notes.md`; explain significant omissions. There is no three-role limit. Include core and matching conditional roles, considering tutoring and thesis depth as well as both research roles. Use a third project when it adds distinct relevant evidence and fits; publication visibility/dedup rules still apply. Inspect the first successful CV PDF and its page-2 space. If useful omitted evidence can fit, add the strongest omission and render once more. Follow the existing two-page/space-saving rules, never fabricate bullets or change the locked template, and keep the actual JD keyword list stable.
 
 ## resume.json Rules (enforced by validation + schema)
 

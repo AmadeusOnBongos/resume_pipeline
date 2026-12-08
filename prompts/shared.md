@@ -17,6 +17,8 @@
 - Experience bullets: what the candidate did, what they learned, and what they contributed to the role/project.
 - Project bullets: technical details, challenges faced, and how they were overcome. A project may expand on work hinted at in experience, but must add technical depth rather than restating experience bullets.
 - Space-saving order is strict: (1) drop less relevant roles, (2) drop the least relevant project (3 -> 2), (3) only then condense bullets. Stop as soon as the CV fits 2 pages.
+- There is no three-role limit. Assess every role and relevant project before drafting; include the profile's core roles and matching conditional roles. Two projects is a starting point, not a reason to exclude a useful third that adds technical depth and fits.
+- Do not pre-trim valuable experience merely because the CV must fit two pages. Render the substantive draft, then apply space-saving only if needed. The orchestrating workflow must review the PDF for significant omissions and usable space before finalizing.
 
 ## Truth boundary (STRICT)
 - Every technology, domain, tool, and capability claim in generated content must trace to a specific line in `user/cv.md` (Skills section or an experience/project bullet). Rephrasing and reordering is allowed; introducing new capability is not.

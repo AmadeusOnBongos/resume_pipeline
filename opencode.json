@@ -19,6 +19,7 @@
   "permission": {
     "skill": {
       "apply-to-job": "allow",
+      "batch-applications": "allow",
       "cv-only": "allow",
       "generic-cv": "allow",
       "cold-email": "allow",
