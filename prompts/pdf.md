@@ -27,6 +27,7 @@ Generate a tailored, ATS-optimized resume as structured JSON (`build/resume.json
    - keyword-dense (include top keywords naturally)
    - STRICT voice: implied-first/third person, never use "I", "my", "I've". Present tense for current work; past tense only within the historical transition clause. One consistent voice across the whole summary.
 7. Select 2-3 projects most relevant to the JD, ordered most relevant first. Default to 2; use 3 only when each adds a distinct signal and the CV still fits 2 pages.
+   - Include the candidate's Agentic Resume & Cover Letter Pipeline when the JD values AI-assisted development, agentic workflows, developer tooling, automation, prompt engineering, or document generation; otherwise prefer domain-specific projects.
    - If `sections.publications` is rendered (`meta.showPublications` true), never list the publication's source project in `sections.projects` (absolute rule).
    - Otherwise, a project may expand on work hinted at in experience, but it must add technical depth rather than restating experience bullets. Drop a duplicate-looking project only if the CV exceeds 2 pages.
 8. Select roles and reorder experience bullets by relevance to the JD:

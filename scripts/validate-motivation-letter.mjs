@@ -21,11 +21,10 @@ function getArg(args, name) {
   return args[idx + 1] ?? null;
 }
 
-const PIPELINE_PATTERNS = [
-  /\bopencode\b/i,
-  /\bresume[- ]pipeline\b/i,
+const SELF_REFERENCE_PATTERNS = [
   /\bgenerated this application\b/i,
-  /\bAI agent\b/i,
+  /\bthis (application|resume|cover letter|letter) (was|is|has been) (generated|written|produced|created) (by|with)\b/i,
+  /\b(an? )?AI (wrote|generated|produced) this\b/i,
 ];
 
 export async function validateMotivationLetter({ path, minWords = 400, maxWords = 500 } = {}) {
@@ -43,8 +42,8 @@ export async function validateMotivationLetter({ path, minWords = 400, maxWords 
   if (words < minWords) errors.push(`too short: ${words} words (min ${minWords})`);
   if (words > maxWords) errors.push(`too long: ${words} words (max ${maxWords})`);
   if (raw.includes('—')) errors.push('contains em dash (—), which is disallowed');
-  for (const re of PIPELINE_PATTERNS) {
-    if (re.test(raw)) errors.push(`references the tooling/pipeline ("${re.source}"), which is disallowed`);
+  for (const re of SELF_REFERENCE_PATTERNS) {
+    if (re.test(raw)) errors.push(`implies the application was AI-generated ("${re.source}"), which is disallowed`);
   }
   return { ok: errors.length === 0, words, errors };
 }

@@ -12,7 +12,7 @@
 - Explicitly state willingness to learn missing skills/knowledge not reflected in the resume.
 - Explicitly state willingness to relocate if required.
 - Refer to previous employment as "most recent" and avoid implying you are currently employed (do not say "currently", "present role", etc.).
-- Never reference the tooling or pipeline used to produce this application (no "generated this application", no mention of the resume pipeline or the AI agent that wrote the letter).
+- The candidate's own Agentic Resume & Cover Letter Pipeline may be cited as one of the candidate's genuine projects when it appears in `user/cv.md` and is relevant to the role (e.g. AI-assisted workflows, developer tooling, automation). Never imply that this pipeline or an AI agent generated the present application or letter.
 - Never reference any project or side-project that is not listed in `user/cv.md` or `user/profile.yml`. AI development tool use (Claude, OpenCode, Copilot) may describe the candidate's genuine daily workflow only; never tie it to the generation of this application.
 
 ## Company research requirement (STRICT)

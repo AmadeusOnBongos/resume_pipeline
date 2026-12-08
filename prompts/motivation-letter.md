@@ -29,7 +29,7 @@
 - Readiness paragraph: independent/self-directed research evidence (thesis, first-author manuscript, building experimental frameworks) without adjectives.
 - Formal layout: the template supplies the header (sender block, recipient block, place and date, subject/reference line); your text is the body only and closes with the signature. Letter language follows the posting's stated language, defaulting to `preferences.language` in `user/profile.yml`.
 - Only mention "why Germany/this institution" if it adds real, non-generic signal and space allows.
-- Never reference the tooling or pipeline used to produce this application (no "generated this application", no mention of the resume pipeline or the AI agent).
+- The candidate's own Agentic Resume & Cover Letter Pipeline may be mentioned as a genuine project when relevant (e.g. AI-assisted workflows, developer tooling, automation), but never imply that this pipeline or an AI agent produced the present application.
 
 ## The publication (STRICT)
 - Take every publication fact (title, status, URL) verbatim from `user/cv.md`. Never restate one from memory or from a previous application, and never invent a venue or acceptance status.
